@@ -1,0 +1,1 @@
+Placeholder: scene will be generated using Tools > Virtual Office > Build Starter Office.
