@@ -64,6 +64,8 @@ public static class OfficeSceneBuilder
         Desk(deskArea, "Desk B", -2.5f, -2f);
         Desk(deskArea, "Desk C", -6f, 2f);
         Desk(deskArea, "Desk D", -2.5f, 2f);
+        Desk(deskArea, "Desk E", -6f, -4.3f);
+        Desk(deskArea, "Desk F", -2.5f, -4.3f);
 
         var meetingArea = new GameObject("02 - Meeting Area").transform;
         meetingArea.SetParent(root);
@@ -76,11 +78,11 @@ public static class OfficeSceneBuilder
                 Cube("Table leg", meetingArea, new Vector3(legX, 0.35f, z == 0 ? 0.4f : 1.6f),
                     new Vector3(0.12f, 0.7f, 0.12f), dark);
         }
-        Chair(meetingArea, "Meeting chair 1", 2.6f, -0.5f);
-        Chair(meetingArea, "Meeting chair 2", 4.3f, -0.5f);
-        Chair(meetingArea, "Meeting chair 3", 6f, -0.5f);
-        Chair(meetingArea, "Meeting chair 4", 3.5f, 2.6f);
-        Chair(meetingArea, "Meeting chair 5", 5.2f, 2.6f);
+        Chair(meetingArea, "Meeting chair 1", 2.6f, -0.5f, true);
+        Chair(meetingArea, "Meeting chair 2", 4.3f, -0.5f, true);
+        Chair(meetingArea, "Meeting chair 3", 6f, -0.5f, true);
+        Chair(meetingArea, "Meeting chair 4", 3.5f, 2.6f, false);
+        Chair(meetingArea, "Meeting chair 5", 5.2f, 2.6f, false);
         Cube("Whiteboard", meetingArea, new Vector3(4.3f, 1.8f, 6.84f), new Vector3(3.0f, 1.4f, 0.08f), white);
 
         var lounge = new GameObject("03 - Lounge and Plants").transform;
@@ -178,15 +180,16 @@ public static class OfficeSceneBuilder
         Cube("Monitor", desk, new Vector3(x, 1.18f, z + 0.28f), new Vector3(0.72f, 0.52f, 0.07f), dark);
         Cube("Monitor stand", desk, new Vector3(x, 0.92f, z + 0.27f), new Vector3(0.08f, 0.2f, 0.09f), dark);
         Cube("Keyboard", desk, new Vector3(x, 0.86f, z - 0.26f), new Vector3(0.66f, 0.035f, 0.18f), white);
-        Chair(desk, "Office chair", x, z - 1.15f);
+        Chair(desk, "Office chair", x, z - 1.15f, true);
     }
 
-    private static void Chair(Transform parent, string name, float x, float z)
+    private static void Chair(Transform parent, string name, float x, float z, bool facesPositiveZ)
     {
         var chair = new GameObject(name).transform;
         chair.SetParent(parent);
         Cube("Seat", chair, new Vector3(x, 0.43f, z), new Vector3(0.72f, 0.18f, 0.68f), blue);
-        Cube("Backrest", chair, new Vector3(x, 0.86f, z + 0.3f), new Vector3(0.72f, 0.83f, 0.14f), blue);
+        Cube("Backrest", chair, new Vector3(x, 0.86f, z + (facesPositiveZ ? -0.3f : 0.3f)),
+            new Vector3(0.72f, 0.83f, 0.14f), blue);
         Cube("Stand", chair, new Vector3(x, 0.2f, z), new Vector3(0.12f, 0.4f, 0.12f), dark);
         Cube("Base", chair, new Vector3(x, 0.05f, z), new Vector3(0.62f, 0.1f, 0.62f), dark);
     }
