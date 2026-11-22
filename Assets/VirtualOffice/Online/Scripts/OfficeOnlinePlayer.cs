@@ -86,9 +86,10 @@ public sealed class OfficeOnlinePlayer : NetworkBehaviour
         controller.SimpleMove(direction * speed);
     }
 
-    // The UI occupies the upper-left region; clicking there should not capture the mouse.
+    // Keeps v0.2 IMGUI operable when UI Toolkit is temporarily disabled.
     private static bool PointerOverMenu()
     {
+        if (OfficeOnlineUi.HasActiveUI) return OfficeOnlineUi.IsPointerOverInterface();
 #if ENABLE_INPUT_SYSTEM
         if (Mouse.current == null) return false;
         Vector2 pos = Mouse.current.position.ReadValue();

@@ -9,7 +9,7 @@ using UnityEngine;
 /// <summary>
 /// Online Office Lite demo UI. Intended for controlled workshops, NOT corporate authentication.
 /// Unity Authentication handles credentials; this script never stores raw passwords on disk.
-/// IMGUI is intentionally used to avoid UI Toolkit/uGUI setup for the workshop.
+/// UI Toolkit v0.3 binds to this controller. Legacy IMGUI remains a fallback.
 /// </summary>
 public sealed class OfficeOnlineApp : MonoBehaviour
 {
@@ -64,8 +64,35 @@ public sealed class OfficeOnlineApp : MonoBehaviour
     private bool SignedIn => initialized && AuthenticationService.Instance.IsSignedIn;
     private bool InSession => session != null;
 
+    // Read-only UI state. Authentication/session logic stays unchanged in v0.3-1.
+    public bool IsReady => initialized;
+    public bool IsWorking => busy || signingOut;
+    public bool IsAuthenticated => SignedIn;
+    public bool IsInsideOffice => InSession;
+    public string CurrentStatus => status;
+    public string CurrentInviteCode => InSession ? session.Code : string.Empty;
+    public int CurrentPlayerCount => InSession ? session.PlayerCount : 0;
+    public int CurrentMaxPlayers => InSession ? session.MaxPlayers : 0;
+
+    public void RequestAuthentication(string name, string pass, bool createTestAccount)
+    {
+        userName = name ?? string.Empty;
+        password = pass ?? string.Empty;
+        _ = SignInAsync(createTestAccount);
+    }
+    public void RequestCreateOffice() => _ = CreateSessionAsync();
+    public void RequestJoinOffice(string code)
+    {
+        joinCode = code ?? string.Empty;
+        _ = JoinSessionAsync();
+    }
+    public void RequestLeaveOffice() => _ = LeaveSessionAsync();
+    public void RequestSignOut() => _ = SignOutAsync();
+
     private void OnGUI()
     {
+        // Safety fallback: the old screen remains available if the UI Document is missing.
+        if (OfficeOnlineUi.HasActiveUI) return;
         float width = Mathf.Min(410f, Screen.width - 20f);
         var panel = new Rect(10f, 10f, width, Mathf.Min(Screen.height - 20f, 440f));
         GUILayout.BeginArea(panel, GUI.skin.box);
@@ -150,7 +177,6 @@ public sealed class OfficeOnlineApp : MonoBehaviour
         try
         {
             status = "Creating office and starting Relay...";
-            SetPreviewAudioListener(false);
             var options = new SessionOptions
             {
                 MaxPlayers = Mathf.Clamp(maxPlayers, 2, 8),
@@ -178,7 +204,6 @@ public sealed class OfficeOnlineApp : MonoBehaviour
         try
         {
             status = "Joining office...";
-            SetPreviewAudioListener(false);
             session = await MultiplayerService.Instance.JoinSessionByCodeAsync(code);
             status = "Joined office.";
             SetPreview(false);
@@ -256,11 +281,6 @@ public sealed class OfficeOnlineApp : MonoBehaviour
     private void SetPreview(bool enabled)
     {
         if (previewCamera != null) previewCamera.enabled = enabled;
-        SetPreviewAudioListener(enabled);
-    }
-
-    private void SetPreviewAudioListener(bool enabled)
-    {
         var listener = previewCamera != null ? previewCamera.GetComponent<AudioListener>() : null;
         if (listener != null) listener.enabled = enabled;
     }

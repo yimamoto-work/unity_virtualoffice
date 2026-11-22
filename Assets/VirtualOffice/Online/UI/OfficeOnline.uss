@@ -1,0 +1,45 @@
+/* Virtual Office Lite v0.3-1. No external fonts or images are required. */
+.vo-root { flex-grow: 1; width: 100%; height: 100%; }
+.vo-screen { flex-grow: 1; width: 100%; height: 100%; }
+.vo-auth-screen { background-color: rgb(16,32,49); align-items: center; justify-content: center; }
+.vo-hero { flex-grow: 1; width: 100%; max-width: 700px; align-items: center; justify-content: center; padding: 18px; }
+.vo-eyebrow { color: rgb(84,195,211); font-size: 13px; -unity-font-style: bold; letter-spacing: 2px; margin-bottom: 12px; }
+.vo-headline { color: rgb(240,247,255); font-size: 29px; -unity-font-style: bold; margin-bottom: 14px; -unity-text-align: middle-center; }
+.vo-headline-small { font-size: 26px; }
+.vo-subhead { color: rgb(170,191,208); font-size: 14px; margin-bottom: 23px; -unity-text-align: middle-center; }
+.vo-card { background-color: rgb(247,250,253); border-radius: 14px; padding: 24px; }
+.vo-login-card { width: 100%; max-width: 440px; }
+.vo-card-title { color: rgb(20,43,65); -unity-font-style: bold; font-size: 20px; margin-bottom: 14px; }
+.vo-help { color: rgb(108,129,147); font-size: 12px; white-space: normal; margin-bottom: 12px; }
+.vo-field-label { color: rgb(42,65,85); font-size: 13px; -unity-font-style: bold; margin-bottom: 6px; margin-top: 7px; }
+.vo-field { margin-bottom: 12px; height: 42px; font-size: 15px; }
+.vo-field .unity-text-field__input { background-color: rgb(255,255,255); color: rgb(27,44,60); border-radius: 6px; border-left-width: 1px; border-right-width: 1px; border-top-width: 1px; border-bottom-width: 1px; border-left-color: rgb(204,216,227); border-right-color: rgb(204,216,227); border-top-color: rgb(204,216,227); border-bottom-color: rgb(204,216,227); padding-left: 9px; }
+.vo-primary, .vo-secondary, .vo-outline { min-height: 39px; -unity-font-style: bold; font-size: 13px; border-radius: 7px; margin-bottom: 9px; }
+.vo-primary { background-color: rgb(23,110,150); color: rgb(255,255,255); border-width: 0; }
+.vo-primary:hover { background-color: rgb(17,86,121); }
+.vo-secondary { background-color: rgb(222,237,244); color: rgb(13,89,122); border-width: 0; }
+.vo-secondary:hover { background-color: rgb(203,227,239); }
+.vo-outline { background-color: rgba(255,255,255,0.10); color: rgb(245,250,255); border-left-width: 1px; border-right-width: 1px; border-top-width: 1px; border-bottom-width: 1px; border-left-color: rgba(255,255,255,0.35); border-right-color: rgba(255,255,255,0.35); border-top-color: rgba(255,255,255,0.35); border-bottom-color: rgba(255,255,255,0.35); padding-left: 12px; padding-right: 12px; }
+.vo-status { color: rgb(24,105,137); font-size: 12px; white-space: normal; margin-top: 10px; }
+.vo-lobby-screen { background-color: rgb(15,35,53); align-items: center; justify-content: center; }
+.vo-lobby-shell { max-width: 920px; width: 100%; padding: 28px; }
+.vo-lobby-top { flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+.vo-user-block { align-items: flex-end; }
+.vo-name { color: rgb(246,250,255); font-size: 16px; -unity-font-style: bold; margin-bottom: 9px; }
+.vo-lobby-cards { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+.vo-lobby-card { width: 330px; flex-grow: 1; margin-right: 9px; margin-bottom: 14px; min-width: 250px; }
+.vo-lobby-card .vo-eyebrow { color: rgb(17,116,142); }
+.vo-status-on-dark { color: rgb(184,221,234); }
+.vo-office-screen { flex-grow: 1; width: 100%; height: 100%; }
+.vo-hud-top, .vo-hud-bottom { background-color: rgba(11,29,45,0.93); flex-direction: row; justify-content: space-between; align-items: center; padding-left: 18px; padding-right: 18px; padding-top: 9px; padding-bottom: 9px; }
+.vo-hud-top { min-height: 67px; }
+.vo-hud-bottom { min-height: 55px; }
+.vo-hud-title { color: rgb(247,251,255); font-size: 17px; -unity-font-style: bold; }
+.vo-hud-sub { color: rgb(176,207,224); font-size: 11px; }
+.vo-hud-actions { flex-direction: row; align-items: center; }
+.vo-hud-actions > * { margin-left: 10px; }
+.vo-hud-count { color: rgb(249,255,255); -unity-font-style: bold; }
+.vo-hud-actions .vo-outline { margin-bottom: 0; }
+.vo-office-space { flex-grow: 1; }
+.vo-invite-code { color: rgb(255,255,255); font-size: 16px; -unity-font-style: bold; }
+.vo-hud-help { color: rgb(182,208,223); font-size: 11px; }
