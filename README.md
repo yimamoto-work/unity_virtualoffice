@@ -1,70 +1,71 @@
-# Unity × GitHub Copilot：バーチャルオフィス制作ワークショップ
+# Virtual Office Lite v0.2
 
-**対象**：Unity未経験のWeb開発エンジニア／主催者  
-**推奨時間**：120分（環境構築は前日までに完了）  
-**教材種別**：既存のUnityプロジェクトに追加するスターターキット。**ZIP単体はUnityプロジェクトではありません。**  
-**前提**：Windows 10/11 または対応するmacOS、Unity Hub、Unity 6.3 LTS、VS Code、GitHub Copilot。  
-**制作物**：床・壁・デスク4つ・会議スペース・ラウンジがあり、WASDで歩き回れる3Dオフィス。
+Unity 6.3 LTS（Universal 3D）と Unity Gaming Services（Authentication / Sessions / Relay）、Netcode for GameObjects を用いた、**学習用バーチャルオフィス**です。
 
-> ⚠️ この教材はC#ソースと手順書の静的検査まで行ったサンプルです。現在の実行環境にはUnity Editorがないため、Unity 6.3実機でのコンパイル・画面表示・操作の動作確認は行っていません。主催者は事前リハーサルで検証してください。
+- 想定：個人の趣味・自主学習、少人数の開発体験
+- クライアント：Unity Editor / Windows ビルド
+- 基本操作：ID/パスワード認証、オフィス作成、参加コード入室、Capsuleアバター、表示名、WASD移動、退出・ログアウト
+- 通信：Unity Cloud の認証・セッション・Relay。独自のPHP/DBサーバーは使用しません
+- 制約：**一般公開・企業向け業務システムの品質やアクセス制御を提供するものではありません**
 
-## まず読むファイル
+> **動作確認状況（2026-11-22時点）**：主催者から「Unity EditorとWindows版で安定してアクセスできた」との報告あり。2台の別PCを使用した双方向移動同期・切断復旧・複数人数の負荷試験については、記録がまだないため「未記録」です。認証情報・Cloudの設定値・正確なパッケージバージョンは、このドキュメントには含みません。
 
-| ファイル | 使う人 | 内容 |
-| --- | --- | --- |
-| `docs/01_SETUP.md` | 全員 | Unityのセットアップと動作確認 |
-| `docs/02_ORGANIZER.md` | 主催者 | 講師の事前準備・120分進行・配布ルール |
-| `docs/03_EXERCISES.md` | 参加者 | 初級〜発展の改造演習と判定基準 |
-| `docs/04_COPILOT_PROMPTS.md` | 全員 | Copilotへの指示例と修正指示 |
-| `docs/05_TROUBLESHOOTING.md` | 全員 | よくあるエラーと対処方法 |
-| `docs/06_REHEARSAL_CHECKLIST.md` | 主催者 | リハーサル／当日のチェックリスト |
-| `.github/copilot-instructions.md` | Copilot | 教材のルール・技術制約 |
+## どこから読むか
 
-## 最短セットアップ（初回は主催者だけで試す）
+| 対象 | 読む順番 |
+|---|---|
+| 初めて触る参加者 | [UnityとPHPの違い](docs/05_UNITY_FOR_PHP.md) → [構成とコード](docs/02_ARCHITECTURE_AND_CODE.md) → [参加者向け演習](docs/04_WORKSHOP.md) |
+| 主催者（既存環境の確認） | [環境構築・Unity Cloud](docs/01_SETUP_AND_CLOUD.md) → [検証・切り分け](docs/03_VERIFY_AND_TROUBLESHOOT.md) → [Git・リリース](docs/07_GIT_AND_RELEASE.md) |
+| 開発・改修担当 | [構成とコード](docs/02_ARCHITECTURE_AND_CODE.md) → [開発ライフサイクル](docs/06_DEVELOPMENT_LIFECYCLE.md) → [Git・リリース](docs/07_GIT_AND_RELEASE.md) |
+| ライセンス・安全性を確認する人 | [利用条件・制限・公式情報](docs/08_POLICY_AND_SOURCES.md) |
+| 旧教材から移行する人 | [文書統合・移行メモ](docs/09_DOCUMENT_MIGRATION.md) |
 
-1. Unity Hubで **Unity 6.3 LTS** をインストール。組織のライセンス条件を事前確認する。
-2. Unity Hub → **New project** → **Universal 3D** → 名前 `VirtualOfficeWorkshop` で作成。チーム全員で同じUnityエディターのパッチバージョンを使用する。
-3. Unity Editorを閉じ、このZIPの `Assets` と `.github` をプロジェクト直下にコピー。**元の `Assets` ディレクトリ全体を消したり上書き置換したりせず、マージする。**
-4. Unityを再起動。スクリプトのインポートが終わり、**Consoleの赤いエラーがゼロ**であることを確認。
-5. メニュー **Tools → Virtual Office → Build Starter Office** を実行。初回のみシーンとMaterialを生成。確認ダイアログでOK。
-6. 上部の ▶ **Play** を押し、Game画面をクリックして **WASD移動／マウスで視点変更／Shiftで速く移動／Escでカーソル解放**を試す。
-7. 再生停止後、**File → Save As...** で `Office_YourName.unity` として別名保存。ビルダー再実行で `OfficeStarter.unity` が上書きされるため、改造したシーンを守る。
-8. VS CodeのUnity拡張を追加し、Unityの外部エディターをVS Codeに設定。Copilotに `OfficeSceneBuilder.cs` の家具追加などを依頼。
-
-## 組み立てメニューの制約
-
-- `Tools → Virtual Office → Build Starter Office` は、**新しい空のシーンを作り** `Assets/VirtualOffice/Scenes/OfficeStarter.unity` に**上書き保存**します（確認ダイアログあり）。現在編集中のシーンは最初に保存確認されます。
-- ビルダーの家具をコード修正した場合、再実行して差分を再生成できます。**手で配置したオブジェクトは再生成先には引き継がれません。**
-- 一度ビルドした後に、参加者それぞれが好きな状態で保存する場合は、必ず**自分のシーン名でSave As**してください。
-- 3D家具はUnityの標準図形（Cube / Sphere / Cylinder）で表現。外部アセットのダウンロードや課金は不要です。
-
-## 同梱ソース
+## プロジェクトの主要ファイル
 
 ```text
-Assets/
-└─ VirtualOffice/
-   ├─ Editor/
-   │  └─ OfficeSceneBuilder.cs   ← Toolsメニューでオフィスを作るエディターコード
-   ├─ Scripts/
-   │  └─ OfficePlayerController.cs ← 一人称視点の移動・操作
-   ├─ Materials/               ← 自動生成されるマテリアルの置き場所
-   └─ Scenes/                  ← 自動生成されるシーンの置き場所
-.github/
-└─ copilot-instructions.md    ← Copilotへのプロジェクト指示
+VirtualOfficeWorkshop/
+├── Assets/VirtualOffice/
+│   ├── Editor/OfficeSceneBuilder.cs                 # オフライン空間の生成
+│   ├── Scripts/OfficePlayerController.cs           # オフラインプレイヤーの操作
+│   ├── Online/
+│   │   ├── Editor/OfficeOnlineSceneBuilder.cs      # オンラインScene/Prefabの生成
+│   │   └── Scripts/
+│   │       ├── OfficeOnlineApp.cs                   # 認証・部屋・簡易UI
+│   │       ├── OfficeOnlinePlayer.cs                # 移動・表示名・Camera
+│   │       └── OfficeOwnerNetworkTransform.cs      # 所有者主導の位置同期
+│   ├── Scenes/OfficeStarter.unity                   # オフライン版
+│   ├── Scenes/OfficeOnline.unity                    # オンライン版
+│   └── Prefabs/OnlinePlayer.prefab                  # ネットワーク用プレイヤー
+├── Packages/                                      # Unityパッケージの固定
+├── ProjectSettings/                               # Editor/Build設定
+├── .github/                                        # Copilot指示（既存設定を保持）
+├── docs/                                           # この統合ドキュメント
+└── README.md
 ```
 
-## チーム配布の推奨順序
+Scene/PrefabはUnity Editorで生成されるため、**上記と実際のリポジトリを比較し、不足があれば生成後に `.meta` と一緒にコミット**してください。本資料のZIPにはC#コードやProjectSettingsを含めていません。既存の動作確認済みコードを上書きしないためです。
 
-1. **主催者**：Unity Hubで正式なプロジェクトを作成 → ZIPを重ねる → Scene Builderを実行 → Console確認 → Gitでコミット。
-2. **参加者**：完成済みのGitリポジトリをclone → Unity Hubの **Add project from disk** で開く。これなら参加者がScene Builderを最初から操作する必要はありません。
-3. `.gitignore` に沿って `Assets/`、`Packages/`、`ProjectSettings/`、`.meta` ファイルを管理。`Library/`、`Temp/`、`Logs/` はGit管理しない。
-4. **主催者と参加者が同時に単一ブランチの `.unity` シーンを編集しない。** 個人ブランチや個人シーンで進めて、発表時に比較する。
+## 主催者がすぐ確認する5項目
 
-## 公式参照先（2026-11-13確認）
+1. `OfficeStarter.unity` と `OfficeOnline.unity` が両方ある。
+2. `OfficeOnline.unity` がWindows Build ProfilesのScene Listで起動対象になっている。
+3. `Packages/manifest.json` と `Packages/packages-lock.json` がGit管理されている。
+4. Windows版でログイン・部屋へのアクセスが可能（すでに報告済み）。
+5. 参加者用のテストアカウント／参加コードを**公開リポジトリや資料に記載しない**。
 
-- Unity 6 LTS：https://unity.com/releases/unity-6/support
-- Unity Hub：https://unity.com/download
-- Unity Hub公式チュートリアル：https://learn.unity.com/tutorial/explore-the-unity-hub?version=6.3
-- Universal 3D：https://docs.unity3d.com/ja/current/Manual/urp/creating-a-new-project-with-urp.html
-- Unity × VS Code：https://code.visualstudio.com/docs/other/unity
-- Unityライセンス条件：https://unity.com/pages/license-compliance
+## 講義資料
+
+- [PHPエンジニア向けUnity講義スライド（46枚・PPTX）](docs/training/unity_for_php_engineers_release_extended.pptx)
+- [同PDF](docs/training/unity_for_php_engineers_release_extended.pdf)
+
+## このリポジトリでの改修ルール
+
+- **C#生成・修正はCopilotの提案を差分レビューし、Unity Editor/Windowsビルドで確認**する。
+- 認証・Relay・Netcode・Cloud設定は、初心者演習では変更しない。
+- `OfficeOnline.unity` はBuilderを再実行すると**上書き**される。手動変更前にGitコミットか別名保存を行う。
+- 会社の顧客情報・社員情報・業務データを本デモへ投入しない。
+- アプリの表示名は、本人確認済みのIDではない。認可に利用しない。
+
+## ライセンス
+
+Unity Editor の利用資格とUnity Cloud/UGSの料金・利用条件は別管理です。個人PC/個人アドレスだけで利用資格が自動的に決まるわけではありません。実際の利用主体・用途・収益条件・サービス利用条件を確認してください。[利用条件と公式情報](docs/08_POLICY_AND_SOURCES.md)
