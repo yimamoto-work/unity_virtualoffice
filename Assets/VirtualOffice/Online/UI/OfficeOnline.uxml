@@ -74,8 +74,23 @@
                     <ui:Label text="招待コード" class="vo-hud-sub" />
                     <ui:Label name="vo-invite-code" class="vo-invite-code" text="------" />
                 </ui:VisualElement>
-                <ui:Label text="WASD 移動   /   Shift 走る   /   マウス 視点   /   Esc カーソル解除" class="vo-hud-help" />
+                <ui:Label text="WASD 移動   /   Shift 走る   /   マウス 視点   /   Esc 操作メニュー" class="vo-hud-help" />
             </ui:VisualElement>
+            <!-- Esc menu: overlays gameplay, but doesn't pause networking. -->
+            <ui:VisualElement name="vo-menu-overlay" class="vo-menu-overlay">
+                <ui:VisualElement class="vo-menu-card">
+                    <ui:Label text="操作メニュー" class="vo-menu-title" />
+                    <ui:Label text="WASD：移動   Shift：走る   マウス：視点変更" class="vo-menu-tip" />
+                    <ui:Label text="Esc：メニュー表示／非表示。ゲーム画面をクリックすると視点操作を再開できます。" class="vo-menu-tip" />
+                    <ui:Button name="vo-menu-resume" text="オフィスに戻る" class="vo-primary" />
+                    <ui:Button name="vo-menu-leave" text="オフィスを退室" class="vo-secondary" />
+                    <ui:Button name="vo-menu-signout" text="ログアウト" class="vo-secondary" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <!-- Small non-interactive busy indicator on all screens. -->
+        <ui:VisualElement name="vo-busy-banner" class="vo-busy-banner" picking-mode="Ignore">
+            <ui:Label name="vo-busy-label" text="処理しています…" class="vo-busy-text" picking-mode="Ignore" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

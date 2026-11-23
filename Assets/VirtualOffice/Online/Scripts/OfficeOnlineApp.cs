@@ -27,8 +27,20 @@ public sealed class OfficeOnlineApp : MonoBehaviour
     private string userName = "";
     private string password = "";
     private string joinCode = "";
-    private string status = "Initializing Unity Services...";
+    private string status = "Unity Servicesを初期化しています…";
     private Vector2 scroll;
+
+    // v0.3-3: Session SDK lifecycle + Netcode transport monitoring.
+    private bool intentionalSessionChange;
+    private bool handlingDisconnect;
+    private bool networkWasOnline;
+    private bool connectionIssue;
+    private bool requiresRestart;
+    private string pendingDisconnectMessage;
+    private NetworkManager observedNetworkManager;
+
+    public bool HasConnectionIssue => connectionIssue;
+    public bool RequiresRestart => requiresRestart;
 
     private void Awake()
     {
@@ -38,6 +50,148 @@ public sealed class OfficeOnlineApp : MonoBehaviour
             return;
         }
         Instance = this;
+    }
+
+    private void Update()
+    {
+        ObserveNetworkManager();
+        if (session != null && !intentionalSessionChange && !handlingDisconnect)
+        {
+            var nm = NetworkManager.Singleton;
+            if (nm != null && nm.IsListening) networkWasOnline = true;
+            else if (networkWasOnline) QueueUnexpectedDisconnect("オフィスとの通信が切断されました。");
+        }
+        if (!string.IsNullOrEmpty(pendingDisconnectMessage) && !intentionalSessionChange && !handlingDisconnect)
+        {
+            string message = pendingDisconnectMessage;
+            pendingDisconnectMessage = null;
+            _ = HandleUnexpectedDisconnectAsync(message);
+        }
+    }
+
+    private void ObserveNetworkManager()
+    {
+        var manager = NetworkManager.Singleton;
+        if (ReferenceEquals(manager, observedNetworkManager)) return;
+        if (observedNetworkManager != null)
+            observedNetworkManager.OnClientDisconnectCallback -= OnNetworkClientDisconnected;
+        observedNetworkManager = manager;
+        if (observedNetworkManager != null)
+            observedNetworkManager.OnClientDisconnectCallback += OnNetworkClientDisconnected;
+    }
+
+    private void OnNetworkClientDisconnected(ulong clientId)
+    {
+        var manager = observedNetworkManager;
+        if (manager == null || session == null || intentionalSessionChange || handlingDisconnect) return;
+        // A host may receive callbacks for remote peers: never disconnect everyone for one guest leaving.
+        if (clientId != manager.LocalClientId) return;
+        QueueUnexpectedDisconnect("ホストとの接続が切断されました。");
+    }
+
+    private void OnSessionStateChanged(SessionState state)
+    {
+        if (session == null || intentionalSessionChange || handlingDisconnect) return;
+        if (state == SessionState.Deleted)
+            QueueUnexpectedDisconnect("オフィスが終了しました。");
+        else if (state == SessionState.Disconnected)
+            QueueUnexpectedDisconnect("オフィスから切断されました。");
+    }
+
+    private void OnSessionDeleted()
+    {
+        if (session == null || intentionalSessionChange || handlingDisconnect) return;
+        QueueUnexpectedDisconnect("ホストがオフィスを終了しました。");
+    }
+
+    private void QueueUnexpectedDisconnect(string reason)
+    {
+        if (string.IsNullOrEmpty(pendingDisconnectMessage)) pendingDisconnectMessage = reason;
+    }
+
+    private void AttachSession(ISession value)
+    {
+        session = value;
+        networkWasOnline = false;
+        pendingDisconnectMessage = null;
+        connectionIssue = false;
+        if (session != null)
+        {
+            session.StateChanged += OnSessionStateChanged;
+            session.Deleted += OnSessionDeleted;
+        }
+    }
+
+    private ISession DetachSession()
+    {
+        var old = session;
+        if (old != null)
+        {
+            old.StateChanged -= OnSessionStateChanged;
+            old.Deleted -= OnSessionDeleted;
+        }
+        session = null;
+        networkWasOnline = false;
+        pendingDisconnectMessage = null;
+        return old;
+    }
+
+    private async Task HandleUnexpectedDisconnectAsync(string reason)
+    {
+        if (handlingDisconnect || intentionalSessionChange || session == null) return;
+        handlingDisconnect = true;
+        busy = true;
+        status = "接続を確認しています…";
+        var old = DetachSession();
+        SetPreview(true);
+        UnityEngine.Cursor.lockState = CursorLockMode.None;
+        UnityEngine.Cursor.visible = true;
+        bool timedOut = false;
+        try
+        {
+            // A lost connection may prevent LeaveAsync completing. Do not lock the UI forever.
+            Task leaveTask = old.LeaveAsync();
+            Task winner = await Task.WhenAny(leaveTask, Task.Delay(8000));
+            if (winner == leaveTask) await leaveTask;
+            else
+            {
+                timedOut = true;
+                _ = ObserveLateCleanupAsync(leaveTask);
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("Virtual Office disconnect cleanup: " + ex.GetType().Name);
+        }
+        finally
+        {
+            var nm = NetworkManager.Singleton;
+            if (nm != null && nm.IsListening) nm.Shutdown();
+            busy = false;
+            handlingDisconnect = false;
+            connectionIssue = true;
+            requiresRestart = timedOut;
+            status = timedOut
+                ? reason + " 後片付けが完了しませんでした。安全のためアプリを再起動してください。"
+                : reason + " ロビーに戻りました。新しいオフィスを作成するか、招待コードで再入室してください。";
+        }
+    }
+
+    private static async Task ObserveLateCleanupAsync(Task task)
+    {
+        try { await task; }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("Virtual Office late cleanup: " + ex.GetType().Name);
+        }
+    }
+
+    private void OnDestroy()
+    {
+        DetachSession();
+        if (observedNetworkManager != null)
+            observedNetworkManager.OnClientDisconnectCallback -= OnNetworkClientDisconnected;
+        if (Instance == this) Instance = null;
     }
 
     private async void Start()
@@ -52,11 +206,11 @@ public sealed class OfficeOnlineApp : MonoBehaviour
                 AuthenticationService.Instance.SignOut(true);
             else if (AuthenticationService.Instance.SessionTokenExists)
                 AuthenticationService.Instance.ClearSessionToken();
-            status = "Ready. Register a test account or sign in.";
+            status = "準備完了。検証用アカウントを作成するか、ログインしてください。";
         }
         catch (Exception ex)
         {
-            status = "Services initialization failed: " + SafeError(ex);
+            status = "初期化に失敗しました: " + SafeError(ex);
             Debug.LogException(ex);
         }
     }
@@ -64,7 +218,7 @@ public sealed class OfficeOnlineApp : MonoBehaviour
     private bool SignedIn => initialized && AuthenticationService.Instance.IsSignedIn;
     private bool InSession => session != null;
 
-    // Read-only UI state. Authentication/session logic stays unchanged in v0.3-1.
+    // Read-only UI state. Existing UGS credentials/session APIs remain unchanged.
     public bool IsReady => initialized;
     public bool IsWorking => busy || signingOut;
     public bool IsAuthenticated => SignedIn;
@@ -141,13 +295,13 @@ public sealed class OfficeOnlineApp : MonoBehaviour
         string pass = password;
         if (name.Length < 3 || pass.Length < 8)
         {
-            status = "Check username/password length and format.";
+            status = "ユーザー名とパスワードの長さ・形式を確認してください。";
             return;
         }
         busy = true;
         try
         {
-            status = create ? "Creating TEST account..." : "Signing in...";
+            status = create ? "検証用アカウントを作成しています…" : "ログインしています…";
             if (create)
                 await AuthenticationService.Instance.SignUpWithUsernamePasswordAsync(name, pass);
             else
@@ -156,11 +310,12 @@ public sealed class OfficeOnlineApp : MonoBehaviour
                 throw new InvalidOperationException("Authentication succeeded but no active session was returned.");
             LocalDisplayName = name; // Display only; never use as an authorization claim.
             password = "";
-            status = "Signed in. Create an office or enter a join code.";
+            status = "ログインしました。オフィスの作成、または招待コードによる参加を選んでください。";
+            connectionIssue = false;
         }
         catch (Exception ex)
         {
-            status = "Authentication failed: " + SafeError(ex);
+            status = "ログイン・登録に失敗しました: " + SafeError(ex);
             Debug.LogException(ex);
         }
         finally
@@ -172,23 +327,25 @@ public sealed class OfficeOnlineApp : MonoBehaviour
 
     private async Task CreateSessionAsync()
     {
-        if (busy || !SignedIn || InSession) return;
+        if (busy || !SignedIn || InSession || requiresRestart) return;
         busy = true;
         try
         {
-            status = "Creating office and starting Relay...";
+            status = "オフィスを作成・接続しています…";
+            connectionIssue = false;
             var options = new SessionOptions
             {
                 MaxPlayers = Mathf.Clamp(maxPlayers, 2, 8),
                 IsPrivate = true
             }.WithRelayNetwork();
-            session = await MultiplayerService.Instance.CreateSessionAsync(options);
-            status = "Office created. Share invite code with test participants.";
+            AttachSession(await MultiplayerService.Instance.CreateSessionAsync(options));
+            status = "オフィスを作成しました。招待コードを共有できます。";
             SetPreview(false);
         }
         catch (Exception ex)
         {
-            status = "Create failed: " + SafeError(ex);
+            status = "オフィスの作成に失敗しました: " + SafeError(ex);
+            connectionIssue = true;
             Debug.LogException(ex);
             SetPreview(true);
         }
@@ -197,20 +354,22 @@ public sealed class OfficeOnlineApp : MonoBehaviour
 
     private async Task JoinSessionAsync()
     {
-        if (busy || !SignedIn || InSession) return;
+        if (busy || !SignedIn || InSession || requiresRestart) return;
         string code = joinCode.Trim();
-        if (code.Length == 0) { status = "Enter a join code."; return; }
+        if (code.Length == 0) { status = "招待コードを入力してください。"; return; }
         busy = true;
         try
         {
-            status = "Joining office...";
-            session = await MultiplayerService.Instance.JoinSessionByCodeAsync(code);
-            status = "Joined office.";
+            status = "オフィスに参加しています…";
+            connectionIssue = false;
+            AttachSession(await MultiplayerService.Instance.JoinSessionByCodeAsync(code));
+            status = "オフィスに参加しました。";
             SetPreview(false);
         }
         catch (Exception ex)
         {
-            status = "Join failed: " + SafeError(ex);
+            status = "オフィスに参加できませんでした: " + SafeError(ex);
+            connectionIssue = true;
             Debug.LogException(ex);
             SetPreview(true);
         }
@@ -221,29 +380,33 @@ public sealed class OfficeOnlineApp : MonoBehaviour
     {
         if (busy || !InSession) return;
         busy = true;
+        intentionalSessionChange = true;
         bool leftSuccessfully = false;
         try
         {
-            status = "Leaving office...";
+            status = "退室しています…";
             var leaving = session;
-            await leaving.LeaveAsync(); // Session SDK shuts down its associated network.
+            await leaving.LeaveAsync(); // Session SDK manages its network shutdown.
             leftSuccessfully = true;
-            status = "Left office. You are still signed in.";
+            status = "退室しました。ログイン状態は維持されています。";
+            connectionIssue = false;
         }
         catch (Exception ex)
         {
-            status = "Leave returned an error: " + SafeError(ex);
+            status = "退室に失敗しました: " + SafeError(ex) + " 再度お試しください。";
+            connectionIssue = true;
             Debug.LogException(ex);
         }
         finally
         {
             if (leftSuccessfully)
             {
-                session = null;
+                DetachSession();
                 SetPreview(true);
-                Cursor.lockState = CursorLockMode.None;
-                Cursor.visible = true;
+                UnityEngine.Cursor.lockState = CursorLockMode.None;
+                UnityEngine.Cursor.visible = true;
             }
+            intentionalSessionChange = false;
             busy = false;
         }
     }
@@ -257,7 +420,7 @@ public sealed class OfficeOnlineApp : MonoBehaviour
             await LeaveSessionAsync();
             if (InSession)
             {
-                status = "Cannot sign out until the session is left. Retry leave or stop Play.";
+                status = "退室が完了していません。退室を再試行してください。";
                 signingOut = false;
                 return;
             }
@@ -268,11 +431,12 @@ public sealed class OfficeOnlineApp : MonoBehaviour
             AuthenticationService.Instance.SignOut(true);
             LocalDisplayName = "Guest";
             password = "";
-            status = "Signed out.";
+            status = "ログアウトしました。";
+            connectionIssue = false;
         }
         catch (Exception ex)
         {
-            status = "Sign-out failed: " + SafeError(ex);
+            status = "ログアウトに失敗しました: " + SafeError(ex);
             Debug.LogException(ex);
         }
         finally { signingOut = false; SetPreview(true); }

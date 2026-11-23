@@ -72,7 +72,15 @@ public sealed class OfficeOnlinePlayer : NetworkBehaviour
     {
         if (!IsSpawned || !IsOwner || !controller.enabled) return;
         if (EscapePressed()) LockCursor(false);
+        if (OfficeOnlineUi.IsMenuOpen)
+        {
+            if (locked) LockCursor(false);
+            controller.SimpleMove(Vector3.zero);
+            return;
+        }
         if (!locked && ClickPressed() && !PointerOverMenu()) LockCursor(true);
+        // Prevent movement while a text field or HUD has keyboard/pointer focus.
+        if (!locked) { controller.SimpleMove(Vector3.zero); return; }
         if (locked && ownerCamera != null)
         {
             Vector2 delta = MouseDelta();

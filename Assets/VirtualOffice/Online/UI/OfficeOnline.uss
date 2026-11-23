@@ -1,4 +1,4 @@
-/* Virtual Office Lite v0.3-1. No external fonts or images are required. */
+/* Virtual Office Lite v0.3-3. No external fonts or images are required. */
 .vo-root { flex-grow: 1; width: 100%; height: 100%; }
 .vo-screen { flex-grow: 1; width: 100%; height: 100%; }
 .vo-auth-screen { background-color: rgb(16,32,49); align-items: center; justify-content: center; }
@@ -43,3 +43,24 @@
 .vo-office-space { flex-grow: 1; }
 .vo-invite-code { color: rgb(255,255,255); font-size: 16px; -unity-font-style: bold; }
 .vo-hud-help { color: rgb(182,208,223); font-size: 11px; }
+
+/* v0.3-3 — operation menu, connection notice, and busy state. */
+.vo-status-warning { color: rgb(243,173,89); -unity-font-style: bold; }
+.vo-menu-overlay {
+    display: none; position: absolute; left: 0; right: 0; top: 0; bottom: 0;
+    align-items: center; justify-content: center;
+    background-color: rgba(8,19,31,0.82);
+}
+.vo-menu-card {
+    width: 92%; max-width: 430px; padding: 26px;
+    background-color: rgb(246,250,254); border-radius: 14px;
+}
+.vo-menu-title { color: rgb(24,47,66); font-size: 23px; -unity-font-style: bold; margin-bottom: 15px; }
+.vo-menu-tip { color: rgb(57,84,102); font-size: 12px; margin-bottom: 12px; white-space: normal; }
+.vo-busy-banner {
+    display: none; position: absolute; top: 8px; left: 35%; width: 30%;
+    min-height: 36px; border-radius: 8px;
+    background-color: rgba(19,83,106,0.96);
+    align-items: center; justify-content: center; padding: 7px;
+}
+.vo-busy-text { color: rgb(255,255,255); -unity-font-style: bold; font-size: 12px; white-space: normal; -unity-text-align: middle-center; }

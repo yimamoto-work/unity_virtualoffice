@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UIElements;
+using Cursor = UnityEngine.Cursor;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -18,10 +19,13 @@ public sealed class OfficeOnlineUi : MonoBehaviour
     public static bool HasActiveUI => Active != null && Active.ready;
 
     private UIDocument document;
-    private VisualElement loginScreen, lobbyScreen, officeScreen, officeTop, officeBottom;
+    private VisualElement loginScreen, lobbyScreen, officeScreen, officeTop, officeBottom, menuOverlay, busyBanner;
     private TextField loginName, loginPassword, inviteInput;
-    private Label loginStatus, lobbyStatus, officeStatus, displayName, officeName, inviteCode, playerCount;
+    private Label loginStatus, lobbyStatus, officeStatus, displayName, officeName, inviteCode, playerCount, busyLabel;
     private Button signInButton, registerButton, createButton, joinButton, signOutButton, leaveButton, leaveSignOutButton;
+    private Button menuResumeButton, menuLeaveButton, menuSignOutButton;
+    private bool menuOpen;
+    public static bool IsMenuOpen => HasActiveUI && Active.menuOpen;
     private bool ready;
     private int lastScreen = -1;
 
@@ -38,6 +42,9 @@ public sealed class OfficeOnlineUi : MonoBehaviour
         officeScreen = root.Q<VisualElement>("vo-office-screen");
         officeTop = root.Q<VisualElement>("vo-office-top");
         officeBottom = root.Q<VisualElement>("vo-office-bottom");
+        menuOverlay = root.Q<VisualElement>("vo-menu-overlay");
+        busyBanner = root.Q<VisualElement>("vo-busy-banner");
+        busyLabel = root.Q<Label>("vo-busy-label");
         loginName = root.Q<TextField>("vo-login-name");
         loginPassword = root.Q<TextField>("vo-login-password");
         inviteInput = root.Q<TextField>("vo-invite-input");
@@ -55,13 +62,18 @@ public sealed class OfficeOnlineUi : MonoBehaviour
         signOutButton = root.Q<Button>("vo-sign-out");
         leaveButton = root.Q<Button>("vo-leave");
         leaveSignOutButton = root.Q<Button>("vo-leave-signout");
+        menuResumeButton = root.Q<Button>("vo-menu-resume");
+        menuLeaveButton = root.Q<Button>("vo-menu-leave");
+        menuSignOutButton = root.Q<Button>("vo-menu-signout");
 
         if (loginScreen == null || lobbyScreen == null || officeScreen == null ||
             loginName == null || loginPassword == null || inviteInput == null ||
             loginStatus == null || lobbyStatus == null || officeStatus == null ||
             displayName == null || officeName == null || inviteCode == null || playerCount == null ||
             signInButton == null || registerButton == null || createButton == null ||
-            joinButton == null || signOutButton == null || leaveButton == null || leaveSignOutButton == null)
+            joinButton == null || signOutButton == null || leaveButton == null || leaveSignOutButton == null ||
+            menuOverlay == null || menuResumeButton == null || menuLeaveButton == null || menuSignOutButton == null ||
+            busyBanner == null || busyLabel == null)
         {
             Debug.LogError("Virtual Office UI: required UXML names are missing. Legacy IMGUI will be used if this component is disabled.");
             enabled = false;
@@ -79,6 +91,9 @@ public sealed class OfficeOnlineUi : MonoBehaviour
         signOutButton.clicked += SignOut;
         leaveButton.clicked += Leave;
         leaveSignOutButton.clicked += SignOut;
+        menuResumeButton.clicked += Resume;
+        menuLeaveButton.clicked += Leave;
+        menuSignOutButton.clicked += SignOut;
         ready = true;
         Active = this;
         Render();
@@ -86,8 +101,39 @@ public sealed class OfficeOnlineUi : MonoBehaviour
 
     private void Update()
     {
-        if (ready) Render();
+        if (!ready) return;
+        if (app.IsInsideOffice && !app.IsWorking && EscapePressed())
+            SetMenuOpen(!menuOpen);
+        if ((!app.IsInsideOffice || app.IsWorking) && menuOpen)
+            SetMenuOpen(false);
+        Render();
     }
+
+    private static bool EscapePressed()
+    {
+#if ENABLE_INPUT_SYSTEM
+        return Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
+#elif ENABLE_LEGACY_INPUT_MANAGER
+        return Input.GetKeyDown(KeyCode.Escape);
+#else
+        return false;
+#endif
+    }
+
+    private void SetMenuOpen(bool value)
+    {
+        menuOpen = value;
+        if (menuOverlay != null)
+            menuOverlay.style.display = menuOpen ? DisplayStyle.Flex : DisplayStyle.None;
+        // Do not pause Time.timeScale: the network session must keep ticking.
+        if (menuOpen)
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+    }
+
+    private void Resume() => SetMenuOpen(false);
 
     private void Render()
     {
@@ -99,17 +145,25 @@ public sealed class OfficeOnlineUi : MonoBehaviour
             lobbyScreen.style.display = screen == 1 ? DisplayStyle.Flex : DisplayStyle.None;
             officeScreen.style.display = screen == 2 ? DisplayStyle.Flex : DisplayStyle.None;
             if (screen != 0) loginPassword.value = string.Empty;
+            SetMenuOpen(false);
             lastScreen = screen;
         }
 
         bool usable = app.IsReady && !app.IsWorking;
         signInButton.SetEnabled(usable);
         registerButton.SetEnabled(usable);
-        createButton.SetEnabled(usable);
-        joinButton.SetEnabled(usable);
+        createButton.SetEnabled(usable && !app.RequiresRestart);
+        joinButton.SetEnabled(usable && !app.RequiresRestart);
         signOutButton.SetEnabled(usable);
         leaveButton.SetEnabled(usable);
         leaveSignOutButton.SetEnabled(usable);
+        menuResumeButton.SetEnabled(usable);
+        menuLeaveButton.SetEnabled(usable);
+        menuSignOutButton.SetEnabled(usable);
+        busyBanner.style.display = app.IsWorking ? DisplayStyle.Flex : DisplayStyle.None;
+        SetText(busyLabel, app.CurrentStatus);
+        if (app.HasConnectionIssue) lobbyStatus.AddToClassList("vo-status-warning");
+        else lobbyStatus.RemoveFromClassList("vo-status-warning");
 
         string state = app.CurrentStatus ?? string.Empty;
         SetText(loginStatus, state);
@@ -138,8 +192,8 @@ public sealed class OfficeOnlineUi : MonoBehaviour
     }
     private void Create() => app.RequestCreateOffice();
     private void Join() => app.RequestJoinOffice(inviteInput.value);
-    private void SignOut() => app.RequestSignOut();
-    private void Leave() => app.RequestLeaveOffice();
+    private void SignOut() { SetMenuOpen(false); app.RequestSignOut(); }
+    private void Leave() { SetMenuOpen(false); app.RequestLeaveOffice(); }
 
     /// <summary>
     /// Prevent world look from taking focus when a player clicks the HUD.
@@ -148,8 +202,8 @@ public sealed class OfficeOnlineUi : MonoBehaviour
     public static bool IsPointerOverInterface()
     {
         if (!HasActiveUI) return false; // Legacy v0.2 fallback takes over.
-        if (!Active.app.IsInsideOffice) return true;
-        if (UnityEngine.Cursor.lockState == CursorLockMode.Locked) return false;
+        if (!Active.app.IsInsideOffice || Active.menuOpen) return true;
+        if (Cursor.lockState == CursorLockMode.Locked) return false;
         IPanel panel = Active.document.rootVisualElement.panel;
         if (panel == null) return false;
         Vector2 pos = GetPointerPosition();
@@ -171,6 +225,7 @@ public sealed class OfficeOnlineUi : MonoBehaviour
     private void OnDisable()
     {
         ready = false;
+        menuOpen = false;
         if (Active == this) Active = null;
         if (signInButton != null) signInButton.clicked -= SignIn;
         if (registerButton != null) registerButton.clicked -= Register;
@@ -179,5 +234,8 @@ public sealed class OfficeOnlineUi : MonoBehaviour
         if (signOutButton != null) signOutButton.clicked -= SignOut;
         if (leaveButton != null) leaveButton.clicked -= Leave;
         if (leaveSignOutButton != null) leaveSignOutButton.clicked -= SignOut;
+        if (menuResumeButton != null) menuResumeButton.clicked -= Resume;
+        if (menuLeaveButton != null) menuLeaveButton.clicked -= Leave;
+        if (menuSignOutButton != null) menuSignOutButton.clicked -= SignOut;
     }
 }
