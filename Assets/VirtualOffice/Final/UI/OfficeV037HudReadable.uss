@@ -1,0 +1,8 @@
+/* v0.3-7: append-only HUD overrides. The original OfficeOnline.uss stays intact. */
+.vo-hud-sub { font-size: 13px; }
+.vo-hud-help { font-size: 13px; }
+.vo-hud-count { font-size: 15px; }
+.vo-hud-title { font-size: 18px; }
+.vo-hud-top { min-height: 70px; }
+.vo-hud-bottom { min-height: 60px; }
+.vo-hud-actions > * { margin-left: 8px; }
