@@ -31,3 +31,12 @@
 Thumbs.db
 
 # Keep generated Unity .meta files for version control
+
+# Additional Windows and IDE files
+Desktop.ini
+*.suo
+*.DotSettings.user
+
+# Additional generated diagnostics
+sysinfo.txt
+*.stackdump
