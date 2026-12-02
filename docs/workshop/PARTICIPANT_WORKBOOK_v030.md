@@ -11,26 +11,23 @@
 
 ## 0. 事前に準備するもの
 
-- Unity Hub、Unity Editor **6000.6.9f1**、VS Code（C#拡張を含む）、Git、GitHub Copilotの利用権限、PowerShell
-- 主催者が案内するGitリポジトリ／演習開始ブランチ
-- プロジェクトを開けるWindows PCとディスク空き容量。初回起動時は`Library/`が自動生成される
-- オンライン接続デモを行う場合のみ、主催者の案内するUnity Cloud Project／Environmentとテストユーザー
+- 必要ツールのインストール、GitHub Copilotのサインイン、プロジェクト起動までの手順は[Workshop参加者向けセットアップガイド](00_SETUP_GUIDE.md)を参照してください。
+- Workshop当日までに、Windows PCでUnity Editor **6000.6.9f1**を起動し、指定リポジトリのPackage取得・Asset ImportとConsoleの確認を済ませます。
+- オンライン接続デモを行う場合のみ、主催者の案内するUnity Cloud Project／Environmentとテストユーザーが必要です。Pythonは不要です。
 
-Pythonは必要ありません。**パスワード・トークン・招待コードを資料、Git、Copilotに貼り付けないでください。**
+**パスワード・トークン・招待コードを資料、Git、Copilotに貼り付けないでください。**
 
 ### 起動する
 
 1. Gitで指定リポジトリをclone。`Assets/`、`Packages/`、`ProjectSettings/`があるフォルダーがプロジェクトのルート。
 2. Unity Hub → **Projects → Add project from disk** からルートフォルダーを選択。
 3. Unity 6000.6.9f1で開く。初回のPackage取得・Asset Importが終了してConsoleを確認。
-4. 正式版を見学する場合のみ `Assets/VirtualOffice/Scenes/OfficeOnlineFinalCandidate.unity` をダブルクリックし、Playで動作を確認。**このSceneは編集・保存しない**。
+4. 安定版を見学する場合のみ `Assets/VirtualOffice/Scenes/OfficeOnlineFinalCandidate.unity` をダブルクリックし、Playで動作を確認。**このSceneは編集・保存しない**。
 5. C#演習に入る前にPlayを停止する。
 
 ## 1. Unity Editorの6つの窓を自分で探す
 
-![Unity Editor操作位置の概念図](../training/visuals/unity_editor_map_concept.png)
-
-**これは操作位置を示す概念図であり、実際のUnity Editor画面ではありません。** 配置が違う場合はウィンドウ名で探してください。
+Editorのレイアウトは環境によって異なります。見つからないウィンドウは、Unity Editorの`Window`メニューから名前で開いてください。
 
 | ウィンドウ | 何をするか | 手元での確認 |
 |---|---|---|
@@ -112,7 +109,7 @@ git switch -c workshop/member01/unity-basic
 
 ### B-1. スクリプトを作る
 
-`Assets/VirtualOffice/Workshop/Scripts/WorkshopSpinner.cs` を作成し、同梱の `examples/WorkshopSpinner_START.cs.txt` の内容をコピーします。**コピー先の拡張子は `.cs` にしてください。**
+`Assets/VirtualOffice/Workshop/Scripts/WorkshopSpinner.cs` を作成し、「2. C#の最小知識」にある`WorkshopSpinner`のコードを入力します。Unityがスクリプト名とクラス名を対応付けるため、ファイル名は正確に合わせてください。
 
 Unityでコンパイルが完了したらConsoleの赤エラーが0件か確認します。赤エラーがある場合は次の手順へ進まず、エラーメッセージを確認します。
 
@@ -123,8 +120,6 @@ Unityでコンパイルが完了したらConsoleの赤エラーが0件か確認�
 3. Inspectorに **Rotation Speed** が現れたことを確認。`30` に設定。
 4. `Play` を押す → CubeがY軸で回転するか確認。
 5. `Play` を停止 → Rotation Speedを`90`にする → Play → 回転速度が変わるか確認。
-
-![Inspectorの操作位置の概念図](../training/visuals/unity_inspector_workshop_concept.png)
 
 ### 合格条件
 
@@ -172,7 +167,23 @@ Scene、Packagesは編集禁止です。
 2. Sceneの`ExerciseCube`を選び、Inspectorの`Rotate Enabled`をONにしてPlay → 回転。
 3. Playを停止して`Rotate Enabled`をOFFにし、再度Play → 回転停止。
 4. 再びPlay停止。Sceneとスクリプトを保存。
-5. 実装できなければ`examples/WorkshopSpinner_SOLUTION.cs.txt`と差分比較する。**正解例は`.txt`として配布するため、Assetsに複数の同名クラスを入れないこと。**
+5. 実装できない場合は次の参考実装と比較します。別の`WorkshopSpinner.cs`を追加せず、演習用スクリプト1つだけを編集してください。
+
+```csharp
+using UnityEngine;
+
+public class WorkshopSpinner : MonoBehaviour
+{
+    [SerializeField] private float rotationSpeed = 30f;
+    [SerializeField] private bool rotateEnabled = true;
+
+    private void Update()
+    {
+        if (!rotateEnabled) return;
+        transform.Rotate(0f, rotationSpeed * Time.deltaTime, 0f);
+    }
+}
+```
 
 ### 合格条件
 
