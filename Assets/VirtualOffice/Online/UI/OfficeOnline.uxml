@@ -1,0 +1,96 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="vo-root" class="vo-root" picking-mode="Ignore">
+        <!-- LOGIN / REGISTER -->
+        <ui:VisualElement name="vo-login-screen" class="vo-screen vo-auth-screen">
+            <ui:VisualElement class="vo-hero">
+                <ui:Label text="VIRTUAL OFFICE" class="vo-eyebrow" />
+                <ui:Label text="ひとつの空間で、つながろう。" class="vo-headline" />
+                <ui:Label text="3Dオフィスで仲間と過ごす、小さなオンライン体験。" class="vo-subhead" />
+                <ui:VisualElement class="vo-card vo-login-card">
+                    <ui:Label text="ログイン" class="vo-card-title" />
+                    <ui:Label text="検証用のユーザー名とパスワードを使用してください。" class="vo-help" />
+                    <ui:Label text="ユーザー名" class="vo-field-label" />
+                    <ui:TextField name="vo-login-name" class="vo-field" />
+                    <ui:Label text="パスワード" class="vo-field-label" />
+                    <ui:TextField name="vo-login-password" class="vo-field" />
+                    <ui:Button name="vo-sign-in" text="ログイン" class="vo-primary" />
+                    <ui:Button name="vo-register" text="検証用アカウントを作成" class="vo-secondary" />
+                    <ui:Label name="vo-login-status" class="vo-status" text="初期化中…" />
+                    <ui:Label text="会社のアカウントや普段使うパスワードは入力しないでください。" class="vo-help" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- LOBBY -->
+        <ui:VisualElement name="vo-lobby-screen" class="vo-screen vo-lobby-screen">
+            <ui:VisualElement class="vo-lobby-shell">
+                <ui:VisualElement class="vo-lobby-top">
+                    <ui:VisualElement>
+                        <ui:Label text="VIRTUAL OFFICE" class="vo-eyebrow" />
+                        <ui:Label text="ロビー" class="vo-headline vo-headline-small" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="vo-user-block">
+                        <ui:Label text="ログイン中" class="vo-help" />
+                        <ui:Label name="vo-display-name" class="vo-name" text="Guest" />
+                        <ui:Button name="vo-sign-out" text="ログアウト" class="vo-outline" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="vo-lobby-cards">
+                    <ui:VisualElement class="vo-card vo-lobby-card">
+                        <ui:Label text="01 / HOST" class="vo-eyebrow" />
+                        <ui:Label text="オフィスを作成" class="vo-card-title" />
+                        <ui:Label text="あなたがホストとなり、友人を招待できます。" class="vo-help" />
+                        <ui:Button name="vo-create" text="新しいオフィスを開く" class="vo-primary" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="vo-card vo-lobby-card">
+                        <ui:Label text="02 / JOIN" class="vo-eyebrow" />
+                        <ui:Label text="オフィスに参加" class="vo-card-title" />
+                        <ui:Label text="ホストから共有された招待コードを入力します。" class="vo-help" />
+                        <ui:TextField name="vo-invite-input" class="vo-field" />
+                        <ui:Button name="vo-join" text="招待コードで参加" class="vo-secondary" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Label name="vo-lobby-status" class="vo-status vo-status-on-dark" text="準備完了" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- OFFICE HUD: non-blocking center allows 3D cursor capture. -->
+        <ui:VisualElement name="vo-office-screen" class="vo-office-screen" picking-mode="Ignore">
+            <ui:VisualElement name="vo-office-top" class="vo-hud-top">
+                <ui:VisualElement>
+                    <ui:Label name="vo-office-name" class="vo-hud-title" text="Virtual Office" />
+                    <ui:Label name="vo-office-status" class="vo-hud-sub" text="接続中" />
+                </ui:VisualElement>
+                <ui:VisualElement class="vo-hud-actions">
+                    <ui:Label text="参加中" class="vo-hud-sub" />
+                    <ui:Label name="vo-player-count" class="vo-hud-count" text="—" />
+                    <ui:Button name="vo-leave" text="退室" class="vo-outline" />
+                    <ui:Button name="vo-leave-signout" text="ログアウト" class="vo-outline" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="vo-office-space" picking-mode="Ignore" />
+            <ui:VisualElement name="vo-office-bottom" class="vo-hud-bottom">
+                <ui:VisualElement>
+                    <ui:Label text="招待コード" class="vo-hud-sub" />
+                    <ui:Label name="vo-invite-code" class="vo-invite-code" text="------" />
+                </ui:VisualElement>
+                <ui:Label text="WASD 移動   /   Shift 走る   /   マウス 視点   /   Esc 操作メニュー" class="vo-hud-help" />
+            </ui:VisualElement>
+            <!-- Esc menu: overlays gameplay, but doesn't pause networking. -->
+            <ui:VisualElement name="vo-menu-overlay" class="vo-menu-overlay">
+                <ui:VisualElement class="vo-menu-card">
+                    <ui:Label text="操作メニュー" class="vo-menu-title" />
+                    <ui:Label text="WASD：移動   Shift：走る   マウス：視点変更" class="vo-menu-tip" />
+                    <ui:Label text="Esc：メニュー表示／非表示。ゲーム画面をクリックすると視点操作を再開できます。" class="vo-menu-tip" />
+                    <ui:Button name="vo-menu-resume" text="オフィスに戻る" class="vo-primary" />
+                    <ui:Button name="vo-menu-leave" text="オフィスを退室" class="vo-secondary" />
+                    <ui:Button name="vo-menu-signout" text="ログアウト" class="vo-secondary" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <!-- Small non-interactive busy indicator on all screens. -->
+        <ui:VisualElement name="vo-busy-banner" class="vo-busy-banner" picking-mode="Ignore">
+            <ui:Label name="vo-busy-label" text="処理しています…" class="vo-busy-text" picking-mode="Ignore" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
