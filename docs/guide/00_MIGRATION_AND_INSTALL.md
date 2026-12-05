@@ -46,8 +46,8 @@ Unityプロジェクト/
 | 資産 | v0.3.0時点の方針 | 理由 |
 |---|---|---|
 | `OfficeOnlineFinalCandidate.unity` | **起動対象**・保持 | v0.3-7の動作確認版 |
-| `OfficeOnlineRefined.unity` | 保持 | 直前の切り戻し先 |
-| `OfficeOnlineInterior/Polished/Styled/Online.unity` | 保持／配布時は原則不要 | Scene間参照や歴史的動作確認が未検証 |
+| `Scenes/Archive/OfficeOnlineRefined.unity` | 保持 | 切り戻し先・FinalCandidateの生成元 |
+| `Scenes/Archive/OfficeOnline*.unity`（Refined以外） | 保持／配布時は原則不要 | 旧工程Scene。生成ツールやQAの参照元 |
 | `OfficeStarter.unity` | 保持（研修オフライン教材） | 旧教材と初学者用 |
 | `Polished/Generated` | **保持** | Final Scene内のMaterial、Prefab、Texture等が参照され得る |
 | `Final/UI/OfficeV037HudReadable.uss` | **保持** | HUDの追加スタイル依存 |

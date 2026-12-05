@@ -15,10 +15,10 @@
 | 役割 | Scene | 扱い |
 |---|---|---|
 | **起動Scene** | `Assets/VirtualOffice/Scenes/OfficeOnlineFinalCandidate.unity` | v0.3.0安定版で使用。既存参照を避けるためファイル名は維持 |
-| ロールバックScene | `OfficeOnlineRefined.unity` | 切り戻し用に保持 |
+| ロールバックScene | `Scenes/Archive/OfficeOnlineRefined.unity` | 切り戻し・FinalCandidateの生成元 |
 | オフライン教材 | `OfficeStarter.unity` | 初学者向け教材として保持 |
 
-旧検証Sceneもリポジトリには残っています。配布ZIPには含めず、削除は参照関係を確認してから行ってください。Windows Build ProfileはGlobal Scene Listを上書きせず、FinalCandidateが有効です。
+過去の工程Sceneは`Assets/VirtualOffice/Scenes/Archive/`にまとめています。生成ツールやQAの参照元として残しており、通常は`OfficeOnlineFinalCandidate.unity`を開いてください。Windows Build ProfileはGlobal Scene Listを上書きせず、FinalCandidateが有効です。
 
 ## 読む順番
 

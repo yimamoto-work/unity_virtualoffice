@@ -11,7 +11,7 @@ using UnityEngine.UIElements;
 public static class OfficeOnlineUiInstaller
 {
     private const string Base = "Assets/VirtualOffice/Online/UI/";
-    private const string ScenePath = "Assets/VirtualOffice/Scenes/OfficeOnline.unity";
+    private const string ScenePath = "Assets/VirtualOffice/Scenes/Archive/OfficeOnline.unity";
     private const string PanelPath = Base + "OfficeOnlinePanelSettings.asset";
     private const string UiObjectName = "Online - UI Toolkit v0.3";
 

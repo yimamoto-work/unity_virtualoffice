@@ -13,8 +13,8 @@ using UnityEngine.SceneManagement;
 public static class OfficeV035InteriorInstaller
 {
     private const string BasePath = "Assets/VirtualOffice";
-    private const string SourceScene = BasePath + "/Scenes/OfficeOnlinePolished.unity";
-    private const string TargetScene = BasePath + "/Scenes/OfficeOnlineInterior.unity";
+    private const string SourceScene = BasePath + "/Scenes/Archive/OfficeOnlinePolished.unity";
+    private const string TargetScene = BasePath + "/Scenes/Archive/OfficeOnlineInterior.unity";
     private const string GeneratedDir = BasePath + "/Interior/Generated";
     private const string MaterialDir = GeneratedDir + "/Materials";
     private const string SettingsAssetPath = GeneratedDir + "/OfficeV035InteriorSettings.asset";

@@ -14,7 +14,7 @@ using UnityEngine.UIElements;
 public static class OfficeV037Finalizer
 {
     private const string Base = "Assets/VirtualOffice";
-    private const string SourceScene = Base + "/Scenes/OfficeOnlineRefined.unity";
+    private const string SourceScene = Base + "/Scenes/Archive/OfficeOnlineRefined.unity";
     private const string TargetScene = Base + "/Scenes/OfficeOnlineFinalCandidate.unity";
     private const string PolishedRoot = "07 - Polished Office v0.3-4 [GENERATED]";
     private const string SettingsDirectory = Base + "/Final/Generated";

@@ -14,8 +14,8 @@ using UnityEngine.SceneManagement;
 public static class OfficeV034PolishInstaller
 {
     private const string Base = "Assets/VirtualOffice";
-    private const string SourceScene = Base + "/Scenes/OfficeOnlineStyled.unity";
-    private const string TargetScene = Base + "/Scenes/OfficeOnlinePolished.unity";
+    private const string SourceScene = Base + "/Scenes/Archive/OfficeOnlineStyled.unity";
+    private const string TargetScene = Base + "/Scenes/Archive/OfficeOnlinePolished.unity";
     private const string RootFolder = Base + "/Polished";
     private const string GeneratedFolder = RootFolder + "/Generated";
     private const string MaterialFolder = GeneratedFolder + "/Materials";

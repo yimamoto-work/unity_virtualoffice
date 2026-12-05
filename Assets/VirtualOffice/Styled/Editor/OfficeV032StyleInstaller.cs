@@ -12,8 +12,8 @@ using UnityEngine.SceneManagement;
 public static class OfficeV032StyleInstaller
 {
     private const string Base = "Assets/VirtualOffice";
-    private const string OnlineScene = Base + "/Scenes/OfficeOnline.unity";
-    private const string StyledScene = Base + "/Scenes/OfficeOnlineStyled.unity";
+    private const string OnlineScene = Base + "/Scenes/Archive/OfficeOnline.unity";
+    private const string StyledScene = Base + "/Scenes/Archive/OfficeOnlineStyled.unity";
     private const string StyledRoot = Base + "/Styled";
     private const string Generated = StyledRoot + "/Generated";
     private const string MaterialFolder = Generated + "/Materials";

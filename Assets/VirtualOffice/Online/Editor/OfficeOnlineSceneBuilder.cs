@@ -14,7 +14,7 @@ public static class OfficeOnlineSceneBuilder
 {
     private const string Root = "Assets/VirtualOffice";
     private const string Starter = Root + "/Scenes/OfficeStarter.unity";
-    private const string Online = Root + "/Scenes/OfficeOnline.unity";
+    private const string Online = Root + "/Scenes/Archive/OfficeOnline.unity";
     private const string Prefabs = Root + "/Prefabs";
     private const string PlayerPrefab = Prefabs + "/OnlinePlayer.prefab";
 

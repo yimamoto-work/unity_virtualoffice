@@ -48,7 +48,7 @@ git push origin v0.3.0
 ## 5. 安定版の保護
 
 - `OfficeOnlineFinalCandidate.unity`を安定版の起動Sceneとして使用する。既存参照を避けるためファイル名は維持する。
-- `OfficeOnlineRefined.unity`をロールバック用に残す。
+- `Scenes/Archive/OfficeOnlineRefined.unity`をロールバック用に残す。
 - `OfficeOnlinePolished/Interior/Styled/Online`などは、削除が安全であると検証するまで保持する。
 - Editor用生成コードは**本番プレイヤーが動くたびに実行されるわけではない**。勉強会では誤操作を避けるためメニュー実行を主催者に限定する。
 
@@ -56,7 +56,7 @@ git push origin v0.3.0
 
 1. 画面の`Hold on (busy for ...)`の**処理名**をスクリーンショットで記録。
 2. CPU・メモリ・ディスク使用率とEditorの応答を確認。生成メニューを連続再実行しない。
-3. 復旧できたら`OfficeOnlineRefined.unity`などの安定版Sceneで切り分け。
+3. 復旧できたら`Scenes/Archive/OfficeOnlineRefined.unity`などの安定版Sceneで切り分け。
 4. `%LOCALAPPDATA%\Unity\Editor\Editor.log`の末尾を保管（ログに個人パス・トークン等がないか確認）。
 5. `Library/`削除は初期対応にしない。削除が必要な場合は事前にGit・プロジェクトのバックアップを取り、再インポート時間を見込む。
 6. 問題が解消しない場合は動作済みタグ・Windows ZIPへ切り戻す。

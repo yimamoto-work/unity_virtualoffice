@@ -47,4 +47,4 @@ UGSの料金枠とUnity Editorのライセンス条件は別管理。個人PC・
 
 ## 6. 起動Scene切替／ロールバック
 
-問題が出たら、**Editorで**`OfficeOnlineRefined.unity`を開いて確認し、Windows Build Profileの起動Sceneも合わせて変更します。既存Windowsビルドが稼働中なら、安定版ZIPを再配布して切り戻します。Cloud側の設定は勝手に戻さず別途確認します。
+問題が出たら、**Editorで**`Scenes/Archive/OfficeOnlineRefined.unity`を開いて確認し、Windows Build Profileの起動Sceneも合わせて変更します。既存Windowsビルドが稼働中なら、安定版ZIPを再配布して切り戻します。Cloud側の設定は勝手に戻さず別途確認します。

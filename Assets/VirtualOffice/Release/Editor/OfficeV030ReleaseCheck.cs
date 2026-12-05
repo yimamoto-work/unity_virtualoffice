@@ -15,7 +15,7 @@ public static class OfficeV030ReleaseCheck
 {
     private const string Base = "Assets/VirtualOffice/";
     private const string FinalScene = Base + "Scenes/OfficeOnlineFinalCandidate.unity";
-    private const string RollbackScene = Base + "Scenes/OfficeOnlineRefined.unity";
+    private const string RollbackScene = Base + "Scenes/Archive/OfficeOnlineRefined.unity";
     private const string PlayerPrefab = Base + "Prefabs/OnlinePlayer.prefab";
     private const string PolishedRoot = "07 - Polished Office v0.3-4 [GENERATED]";
     private const string NetworkRoot = "Online - NetworkManager (Unity Services)";

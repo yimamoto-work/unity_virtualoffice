@@ -14,8 +14,8 @@ using Unity.Netcode;
 public static class OfficeV03QualityCheck
 {
     private const string Base = "Assets/VirtualOffice/";
-    private const string PolishedScene = Base + "Scenes/OfficeOnlinePolished.unity";
-    private const string PreviousScene = Base + "Scenes/OfficeOnlineStyled.unity";
+    private const string PolishedScene = Base + "Scenes/Archive/OfficeOnlinePolished.unity";
+    private const string PreviousScene = Base + "Scenes/Archive/OfficeOnlineStyled.unity";
     private const string PlayerPrefab = Base + "Prefabs/OnlinePlayer.prefab";
     private const string Generated = Base + "Polished/Generated/";
     private const string UIRootName = "Online - UI Toolkit v0.3";

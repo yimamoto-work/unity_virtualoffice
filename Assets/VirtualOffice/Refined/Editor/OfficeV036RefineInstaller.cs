@@ -14,8 +14,8 @@ using UnityEngine.SceneManagement;
 public static class OfficeV036RefineInstaller
 {
     private const string Base = "Assets/VirtualOffice";
-    private const string SourceScene = Base + "/Scenes/OfficeOnlineInterior.unity";
-    private const string TargetScene = Base + "/Scenes/OfficeOnlineRefined.unity";
+    private const string SourceScene = Base + "/Scenes/Archive/OfficeOnlineInterior.unity";
+    private const string TargetScene = Base + "/Scenes/Archive/OfficeOnlineRefined.unity";
     private const string InteriorRootName = "08 - Interior v0.3-5 [GENERATED]";
     private const string PolishedRootName = "07 - Polished Office v0.3-4 [GENERATED]";
     private const string RefinedRootName = "09 - Refined Office v0.3-6 [GENERATED]";
