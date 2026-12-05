@@ -44,5 +44,3 @@ SceneのオブジェクトにこのComponentがアタッチされていなけれ
 - `.unity`だけGitコミットし、関連するPrefabや`.meta`を忘れる。
 - 既存のネットワーク通信・認証処理を理由なくCopilotに一括書換えさせる。
 - 自分が未確認のUnity Cloud設定をリポジトリ内の秘密情報に転記する。
-
-講義スライドは`docs/training/unity_for_php_engineers_release_extended.pptx`。**基本説明は有用ですが、古いv0.2 Sceneが例示される箇所はv0.3補遺で読み替えてください。**

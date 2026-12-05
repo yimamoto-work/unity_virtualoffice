@@ -2,7 +2,7 @@
 
 ## 1. 基本ルール
 
-- `main`：動作検証済み／配布済みの状態。`release/v0.3.0`：正式版整理。参加者の変更：`workshop/<id>/<topic>`。
+- `main`：安定版の基準。変更作業は`feature/<topic>`または`workshop/<id>/<topic>`で行う。
 - Unity用`.gitignore`を維持し、`Library/`、`Temp/`、`Logs/`、`Obj/`、`Builds/`、`UserSettings/`等を除外。
 - `Assets/**/*`と**対応`.meta`**、`Packages/manifest.json` / `packages-lock.json`、共有`ProjectSettings/`、`README` / `docs`を適切に管理。
 - `.unity`と`.prefab`はUnity YAMLによる競合が起きやすい。複数人で同じScene/Prefabを同時改修しない。
@@ -25,31 +25,29 @@ Issue（目的・対象・受入条件）
 
 ```bash
 git status --short
-# docs統合・QAソース追加後
-git add README.md docs/ Assets/VirtualOffice/Release/
+git add -p
 git diff --cached --stat
 git diff --cached --check
-# 変更内容に旧docsの移動も含まれることを確認
-git commit -m "docs: consolidate v0.3.0 workshop release materials"
+git commit -m "docs: finalize v0.3.0 workshop materials"
 ```
 
-**注意**：アーカイブ移動がある場合、`git add README.md docs/`で削除・移動が意図どおり扱われたか`git status`を確認してください。`git add -A`は確認前に安易に使用しないこと。
+新規ファイルは内容確認後に`git add -- <path>`、削除した追跡ファイルは`git add -u -- <path>`で個別にステージします。**注意**：`git add docs/`はPPTX・PDFなども一括でステージするため、バイナリを含むディレクトリをまとめて指定しないでください。ステージ後も`git status --short`で対象を確認します。
 
-## 4. リリースタグ
+## 4. タグと配布記録
 
-受入試験にすべて合格し、`git status`がクリーンである場合に限り：
+タグを作成する場合は、対象コミットと配布物の対応を確認し、既存タグを上書きしません。
 
 ```bash
-git tag -a v0.3.0 -m "Virtual Office Lite v0.3.0 workshop baseline"
+git tag -a v0.3.0 -m "Virtual Office Lite v0.3.0 stable baseline"
 git push origin <branch>
 git push origin v0.3.0
 ```
 
-存在するタグを上書きしません。Gitタグ、Unity Editor版、Cloud ProjectのEnvironment、WindowsビルドのSHA256、試験結果を`docs/release/RELEASE_RECORD_TEMPLATE.md`で管理します。
+配布時はGitタグ、Unity Editor版、Cloud ProjectのEnvironment、WindowsビルドのSHA256、試験結果をリリース情報に記録します。未実施の確認はPASSと記録しません。
 
 ## 5. 安定版の保護
 
-- `OfficeOnlineFinalCandidate.unity`を正式起動Sceneとして採用するが、**現段階では名前を変えない**（GUID参照、Build Profile、ドキュメントが連動するため）。
+- `OfficeOnlineFinalCandidate.unity`を安定版の起動Sceneとして使用する。既存参照を避けるためファイル名は維持する。
 - `OfficeOnlineRefined.unity`をロールバック用に残す。
 - `OfficeOnlinePolished/Interior/Styled/Online`などは、削除が安全であると検証するまで保持する。
 - Editor用生成コードは**本番プレイヤーが動くたびに実行されるわけではない**。勉強会では誤操作を避けるためメニュー実行を主催者に限定する。

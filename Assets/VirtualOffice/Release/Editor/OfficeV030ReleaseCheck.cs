@@ -170,7 +170,7 @@ public static class OfficeV030ReleaseCheck
         sb.AppendLine();
         foreach (string line in r.Lines) sb.AppendLine(line);
         sb.AppendLine();
-        sb.AppendLine("This is a STRUCTURAL-only check. See docs/release/ACCEPTANCE_GATE.md for manual sign-off.");
+        sb.AppendLine("This is a STRUCTURAL-only check; runtime, network, build, and licensing are not covered.");
         return sb.ToString();
     }
 }

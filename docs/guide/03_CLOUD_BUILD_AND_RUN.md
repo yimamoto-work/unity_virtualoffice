@@ -17,14 +17,14 @@
 3. テストユーザーAでログイン→オフィス作成→招待コード表示を確認。
 4. WindowsアプリBを別プロセス・別テストユーザーで起動し、同じコードで参加。
 5. 双方のアバター位置・名前表示・退室、ホスト終了時の案内を確認。
-6. 実機試験の結果・使用PC・時刻・ビルド識別子を`docs/release/ACCEPTANCE_GATE.md`に記録。
+6. 配布時は使用したUnity版、ビルド識別子、ZIPのSHA256、確認結果をリリース情報に記録する。
 
 ## 3. Windowsビルド
 
 Unity 6 Editorの`File → Build Profiles`で**実際に使用するWindows Profile**を開く。
 
 - 対象：Windows x86_64 等、必要なPC環境に合ったBuild Profile。
-- Scene List：**`OfficeOnlineFinalCandidate.unity`が有効で先頭**。Global Scene Listを変更してもProfile上書きがある場合があるので必ず確認。
+- Scene List：現在追跡されているWindows ProfileはGlobal Scene Listの上書きが無効で、Global Scene Listでは`OfficeOnlineFinalCandidate.unity`が有効です。使用するProfileと起動SceneはUnity Editor上でも必ず確認。
 - Build先：Unityプロジェクト外、またはGit除外済みの`Builds/`など。
 - 配布単位：`*.exe`と`*_Data`等、Unityが生成した**一式を同じ構成でZIP**。
 - Windows Defender/SmartScreen等の警告に備え、趣味の検証用配布物であり署名済みの正式製品ではない旨を説明する。受信者は安全性を確認して実行する。

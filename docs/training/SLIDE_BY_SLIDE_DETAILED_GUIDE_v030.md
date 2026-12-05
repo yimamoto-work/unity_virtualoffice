@@ -352,7 +352,7 @@ Prefabは同じ構成のGameObjectを再利用するためのアセットです�
 ProjectでOfficeChair.prefabを探し、Hierarchyで配置済みの椅子を選ぶ操作を比較します。
 
 ### つまずきやすい点・注意
-全体へ変更を反映する意図がなければ、正式版のPrefab Assetを直接編集しないでください。
+全体へ変更を反映する意図がなければ、安定版のPrefab Assetを直接編集しないでください。
 
 ---
 
@@ -840,7 +840,7 @@ git add -Aを無条件で実行せず、まずstatusで秘密情報や意図し�
 ## 62ページ｜05  発展とリリース
 
 ### 詳細な説明
-必須演習が完了したら、今回使った考え方を既存UIや実オフィスSceneにも適用できます。ただし、発展演習では編集対象が増えるため、正式版を壊さない手順と差分確認がさらに重要になります。C#の基本操作が難しかった参加者は、無理に次の課題へ進まず、WorkshopSpinnerの挙動とコードをもう一度説明できるようにすることを優先します。
+必須演習が完了したら、今回使った考え方を既存UIや実オフィスSceneにも適用できます。ただし、発展演習では編集対象が増えるため、安定版を壊さない手順と差分確認がさらに重要になります。C#の基本操作が難しかった参加者は、無理に次の課題へ進まず、WorkshopSpinnerの挙動とコードをもう一度説明できるようにすることを優先します。
 
 ### 画面で確認する操作・実演
 発展課題としてUIの文字サイズ調整とScene内の植物移動を紹介します。
@@ -905,7 +905,7 @@ git status、git diff、git add -- <files>、git commit、git log -1を順に示
 ## 67ページ｜Windowsビルドとソースの違い
 
 ### 詳細な説明
-Unity EditorからWindows向けにBuildすると、exeと_Dataフォルダーなどの実行用ファイルが生成されます。これは参加者が直接起動する配布物で、開発者が編集するAssets/Packages/ProjectSettingsとは異なります。Build ProfilesでどのSceneが起動対象かを指定し、正式版ではOfficeOnlineFinalCandidate.unityが対象です。exeだけをコピーすると動かないため、必要なビルドファイルをまとめて配布します。
+Unity EditorからWindows向けにBuildすると、exeと_Dataフォルダーなどの実行用ファイルが生成されます。これは参加者が直接起動する配布物で、開発者が編集するAssets/Packages/ProjectSettingsとは異なります。Build Profilesで起動対象Sceneを指定し、安定版ではOfficeOnlineFinalCandidate.unityを使います。exeだけをコピーすると動かないため、必要なビルドファイルをまとめて配布します。
 
 ### 画面で確認する操作・実演
 Windows Build ProfileのScene Listと、ビルド出力フォルダーの構造を画面で見せます。
