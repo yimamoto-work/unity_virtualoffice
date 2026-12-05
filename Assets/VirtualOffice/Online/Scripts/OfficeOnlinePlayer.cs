@@ -14,6 +14,8 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(OfficeOwnerNetworkTransform))]
 public sealed class OfficeOnlinePlayer : NetworkBehaviour
 {
+    private const int SpawnSlotCount = 10;
+
     [Header("Player camera (child of avatar)")]
     public Camera ownerCamera;
     [Header("Name label (3D TextMesh)")]
@@ -25,6 +27,9 @@ public sealed class OfficeOnlinePlayer : NetworkBehaviour
     private readonly NetworkVariable<FixedString64Bytes> displayName =
         new NetworkVariable<FixedString64Bytes>(new FixedString64Bytes("Visitor"),
             NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+    private readonly NetworkVariable<int> spawnSlot =
+        new NetworkVariable<int>(-1, NetworkVariableReadPermission.Everyone,
+            NetworkVariableWritePermission.Server);
 
     private CharacterController controller;
     private float pitch;
@@ -42,16 +47,47 @@ public sealed class OfficeOnlinePlayer : NetworkBehaviour
         base.OnNetworkSpawn();
         displayName.OnValueChanged += NameChanged;
         RenderName(displayName.Value.ToString());
+        if (IsServer) spawnSlot.Value = FindAvailableSpawnSlot();
         if (IsOwner)
         {
             controller.enabled = true;
             SetCamera(true);
-            // Position each person at a slightly different point on the clear entry area.
-            float offset = (OwnerClientId % 4) * 0.75f;
-            transform.position = new Vector3(offset, 0.95f, -4.6f);
+            if (spawnSlot.Value >= 0)
+                transform.position = GetSpawnPosition(spawnSlot.Value);
+            else if (!IsServer)
+                Debug.LogError("Virtual Office: no free player spawn slot is available.");
             string name = OfficeOnlineApp.Instance != null ? OfficeOnlineApp.Instance.LocalDisplayName : "Visitor";
             displayName.Value = new FixedString64Bytes(TrimName(name));
         }
+    }
+
+    private int FindAvailableSpawnSlot()
+    {
+        for (int slot = 0; slot < SpawnSlotCount; slot++)
+        {
+            bool occupied = false;
+            foreach (NetworkObject networkObject in NetworkManager.Singleton.SpawnManager.SpawnedObjectsList)
+            {
+                if (networkObject == NetworkObject) continue;
+                OfficeOnlinePlayer player = networkObject.GetComponent<OfficeOnlinePlayer>();
+                if (player != null && player.spawnSlot.Value == slot)
+                {
+                    occupied = true;
+                    break;
+                }
+            }
+            if (!occupied) return slot;
+        }
+
+        Debug.LogError("Virtual Office: all player spawn slots are occupied.");
+        return -1;
+    }
+
+    private static Vector3 GetSpawnPosition(int slot)
+    {
+        int column = slot % 5;
+        int row = slot / 5;
+        return new Vector3((column - 2) * 0.75f, 0.95f, -4.6f + row * 0.75f);
     }
 
     private void NameChanged(FixedString64Bytes oldName, FixedString64Bytes newName)

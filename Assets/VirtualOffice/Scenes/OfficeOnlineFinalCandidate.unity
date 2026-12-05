@@ -26687,7 +26687,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OfficeOnlineApp
   previewCamera: {fileID: 1086983195}
-  maxPlayers: 5
+  maxPlayers: 10
 --- !u!4 &1873329037
 Transform:
   m_ObjectHideFlags: 0

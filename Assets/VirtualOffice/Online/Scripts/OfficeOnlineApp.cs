@@ -18,7 +18,7 @@ public sealed class OfficeOnlineApp : MonoBehaviour
 
     [Header("Preview camera, active before entering session")]
     public Camera previewCamera;
-    public int maxPlayers = 5;
+    public int maxPlayers = 10;
 
     private ISession session;
     private bool initialized;
@@ -335,7 +335,7 @@ public sealed class OfficeOnlineApp : MonoBehaviour
             connectionIssue = false;
             var options = new SessionOptions
             {
-                MaxPlayers = Mathf.Clamp(maxPlayers, 2, 8),
+                MaxPlayers = Mathf.Clamp(maxPlayers, 2, 10),
                 IsPrivate = true
             }.WithRelayNetwork();
             AttachSession(await MultiplayerService.Instance.CreateSessionAsync(options));
