@@ -15,6 +15,19 @@ using UnityEngine.InputSystem;
 public sealed class OfficeOnlinePlayer : NetworkBehaviour
 {
     private const int SpawnSlotCount = 10;
+    private static readonly Color[] AvatarColors =
+    {
+        new Color(0.20f, 0.55f, 1.00f),
+        new Color(1.00f, 0.35f, 0.35f),
+        new Color(0.35f, 0.85f, 0.45f),
+        new Color(1.00f, 0.70f, 0.20f),
+        new Color(0.70f, 0.40f, 1.00f),
+        new Color(0.20f, 0.85f, 0.85f),
+        new Color(1.00f, 0.45f, 0.75f),
+        new Color(0.55f, 0.75f, 0.25f),
+        new Color(0.95f, 0.55f, 0.35f),
+        new Color(0.40f, 0.50f, 0.90f)
+    };
 
     [Header("Player camera (child of avatar)")]
     public Camera ownerCamera;
@@ -32,8 +45,13 @@ public sealed class OfficeOnlinePlayer : NetworkBehaviour
     private readonly NetworkVariable<int> spawnSlot =
         new NetworkVariable<int>(-1, NetworkVariableReadPermission.Everyone,
             NetworkVariableWritePermission.Server);
+    private readonly NetworkVariable<int> avatarColorId =
+        new NetworkVariable<int>(-1, NetworkVariableReadPermission.Everyone,
+            NetworkVariableWritePermission.Server);
 
     private CharacterController controller;
+    private Renderer avatarRenderer;
+    private MaterialPropertyBlock avatarProperties;
     private float pitch;
     private float verticalVelocity;
     private bool locked;
@@ -41,6 +59,8 @@ public sealed class OfficeOnlinePlayer : NetworkBehaviour
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
+        avatarRenderer = GetComponent<Renderer>();
+        avatarProperties = new MaterialPropertyBlock();
         SetCamera(false);
         controller.enabled = false;
     }
@@ -49,12 +69,20 @@ public sealed class OfficeOnlinePlayer : NetworkBehaviour
     {
         base.OnNetworkSpawn();
         displayName.OnValueChanged += NameChanged;
+        avatarColorId.OnValueChanged += AvatarColorChanged;
         RenderName(displayName.Value.ToString());
-        if (IsServer) spawnSlot.Value = FindAvailableSpawnSlot();
+        RenderAvatarColor(avatarColorId.Value);
+        if (IsServer)
+        {
+            spawnSlot.Value = FindAvailableSpawnSlot();
+            avatarColorId.Value = FindAvailableAvatarColorId();
+        }
         if (IsOwner)
         {
             controller.enabled = true;
             SetCamera(true);
+            if (OfficeOnlineApp.Instance != null)
+                RequestAvatarColorServerRpc(OfficeOnlineApp.Instance.PreferredAvatarColorId);
             if (spawnSlot.Value >= 0)
                 transform.position = GetSpawnPosition(spawnSlot.Value);
             else if (!IsServer)
@@ -86,6 +114,60 @@ public sealed class OfficeOnlinePlayer : NetworkBehaviour
         return -1;
     }
 
+    private int FindAvailableAvatarColorId()
+    {
+        for (int colorId = 0; colorId < AvatarColors.Length; colorId++)
+        {
+            bool occupied = false;
+            foreach (NetworkObject networkObject in NetworkManager.Singleton.SpawnManager.SpawnedObjectsList)
+            {
+                if (networkObject == NetworkObject) continue;
+                OfficeOnlinePlayer player = networkObject.GetComponent<OfficeOnlinePlayer>();
+                if (player != null && player.avatarColorId.Value == colorId)
+                {
+                    occupied = true;
+                    break;
+                }
+            }
+            if (!occupied) return colorId;
+        }
+
+        Debug.LogWarning("Virtual Office: all avatar colors are in use.");
+        return -1;
+    }
+
+    [ServerRpc]
+    private void RequestAvatarColorServerRpc(int requestedColorId, ServerRpcParams rpcParams = default)
+    {
+        if (!IsServer) return;
+        if (rpcParams.Receive.SenderClientId != OwnerClientId)
+        {
+            Debug.LogWarning("Virtual Office: rejected an avatar color request from a non-owner.");
+            return;
+        }
+
+        if (requestedColorId >= 0 && requestedColorId < AvatarColors.Length &&
+            !IsAvatarColorOccupiedByOtherPlayer(requestedColorId))
+        {
+            avatarColorId.Value = requestedColorId;
+            return;
+        }
+
+        avatarColorId.Value = FindAvailableAvatarColorId();
+    }
+
+    private bool IsAvatarColorOccupiedByOtherPlayer(int colorId)
+    {
+        foreach (NetworkObject networkObject in NetworkManager.Singleton.SpawnManager.SpawnedObjectsList)
+        {
+            if (networkObject == NetworkObject) continue;
+            OfficeOnlinePlayer player = networkObject.GetComponent<OfficeOnlinePlayer>();
+            if (player != null && player.avatarColorId.Value == colorId)
+                return true;
+        }
+        return false;
+    }
+
     private static Vector3 GetSpawnPosition(int slot)
     {
         int column = slot % 5;
@@ -96,6 +178,9 @@ public sealed class OfficeOnlinePlayer : NetworkBehaviour
     private void NameChanged(FixedString64Bytes oldName, FixedString64Bytes newName)
         => RenderName(newName.ToString());
 
+    private void AvatarColorChanged(int oldColorId, int newColorId)
+        => RenderAvatarColor(newColorId);
+
     private static string TrimName(string name)
     {
         if (string.IsNullOrEmpty(name)) return "Visitor";
@@ -105,6 +190,24 @@ public sealed class OfficeOnlinePlayer : NetworkBehaviour
     private void RenderName(string name)
     {
         if (nameLabel != null) nameLabel.text = name;
+    }
+
+    private void RenderAvatarColor(int colorId)
+    {
+        if (avatarRenderer == null) return;
+
+        if (colorId < 0 || colorId >= AvatarColors.Length)
+        {
+            avatarRenderer.GetPropertyBlock(avatarProperties);
+            avatarProperties.Clear();
+            avatarRenderer.SetPropertyBlock(avatarProperties);
+            return;
+        }
+
+        avatarRenderer.GetPropertyBlock(avatarProperties);
+        avatarProperties.SetColor("_BaseColor", AvatarColors[colorId]);
+        avatarProperties.SetColor("_Color", AvatarColors[colorId]);
+        avatarRenderer.SetPropertyBlock(avatarProperties);
     }
 
     private void Update()
@@ -171,6 +274,7 @@ public sealed class OfficeOnlinePlayer : NetworkBehaviour
     public override void OnNetworkDespawn()
     {
         displayName.OnValueChanged -= NameChanged;
+        avatarColorId.OnValueChanged -= AvatarColorChanged;
         if (IsOwner) LockCursor(false);
         base.OnNetworkDespawn();
     }
