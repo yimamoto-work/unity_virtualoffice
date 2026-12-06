@@ -346,8 +346,8 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   ownerCamera: {fileID: 2728463958405361764}
   nameLabel: {fileID: 2679421263697652492}
-  moveSpeed: 3.5
-  sprintMultiplier: 1.7
+  moveSpeed: 4.5
+  sprintMultiplier: 3.4
   mouseSensitivity: 0.12
 --- !u!1 &3761628973171432813
 GameObject:
