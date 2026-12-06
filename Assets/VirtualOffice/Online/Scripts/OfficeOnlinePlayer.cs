@@ -23,6 +23,8 @@ public sealed class OfficeOnlinePlayer : NetworkBehaviour
     [Min(0.1f)] public float moveSpeed = 3.5f;
     [Min(0.1f)] public float sprintMultiplier = 1.7f;
     [Min(0.01f)] public float mouseSensitivity = 0.12f;
+    [Min(0.1f)] public float jumpSpeed = 7f;
+    [Min(0.1f)] public float gravity = 20f;
 
     private readonly NetworkVariable<FixedString64Bytes> displayName =
         new NetworkVariable<FixedString64Bytes>(new FixedString64Bytes("Visitor"),
@@ -33,6 +35,7 @@ public sealed class OfficeOnlinePlayer : NetworkBehaviour
 
     private CharacterController controller;
     private float pitch;
+    private float verticalVelocity;
     private bool locked;
 
     private void Awake()
@@ -111,12 +114,12 @@ public sealed class OfficeOnlinePlayer : NetworkBehaviour
         if (OfficeOnlineUi.IsMenuOpen)
         {
             if (locked) LockCursor(false);
-            controller.SimpleMove(Vector3.zero);
+            Move(Vector3.zero, false);
             return;
         }
         if (!locked && ClickPressed() && !PointerOverMenu()) LockCursor(true);
         // Prevent movement while a text field or HUD has keyboard/pointer focus.
-        if (!locked) { controller.SimpleMove(Vector3.zero); return; }
+        if (!locked) { Move(Vector3.zero, false); return; }
         if (locked && ownerCamera != null)
         {
             Vector2 delta = MouseDelta();
@@ -127,7 +130,19 @@ public sealed class OfficeOnlinePlayer : NetworkBehaviour
         Vector2 input = Movement();
         Vector3 direction = (transform.right * input.x + transform.forward * input.y).normalized;
         float speed = moveSpeed * (SprintPressed() ? sprintMultiplier : 1f);
-        controller.SimpleMove(direction * speed);
+        Move(direction * speed, true);
+    }
+
+    private void Move(Vector3 horizontalVelocity, bool allowJump)
+    {
+        if (controller.isGrounded && verticalVelocity < 0f)
+            verticalVelocity = -2f;
+
+        if (allowJump && controller.isGrounded && JumpPressed())
+            verticalVelocity = jumpSpeed;
+
+        verticalVelocity -= gravity * Time.deltaTime;
+        controller.Move((horizontalVelocity + Vector3.up * verticalVelocity) * Time.deltaTime);
     }
 
     // Keeps v0.2 IMGUI operable when UI Toolkit is temporarily disabled.
@@ -231,6 +246,17 @@ public sealed class OfficeOnlinePlayer : NetworkBehaviour
         return Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
 #elif ENABLE_LEGACY_INPUT_MANAGER
         return Input.GetMouseButtonDown(0);
+#else
+        return false;
+#endif
+    }
+
+    private static bool JumpPressed()
+    {
+#if ENABLE_INPUT_SYSTEM
+        return Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame;
+#elif ENABLE_LEGACY_INPUT_MANAGER
+        return Input.GetKeyDown(KeyCode.Space);
 #else
         return false;
 #endif
