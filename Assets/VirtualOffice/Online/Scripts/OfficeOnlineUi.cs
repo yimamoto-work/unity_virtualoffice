@@ -32,7 +32,7 @@ public sealed class OfficeOnlineUi : MonoBehaviour
     private void OnEnable()
     {
         document = GetComponent<UIDocument>();
-        if (app == null) app = FindFirstObjectByType<OfficeOnlineApp>();
+        if (app == null) app = FindAnyObjectByType<OfficeOnlineApp>();
         VisualElement root = document.rootVisualElement;
         if (root == null || app == null) return;
         if (styleSheet != null && !root.styleSheets.Contains(styleSheet)) root.styleSheets.Add(styleSheet);
