@@ -29,22 +29,27 @@ flowchart TB
 | 最終配置 | `Final/` + `OfficeOnlineFinalCandidate.unity` | 椅子整列、受付の視線確保、HUDの最終調整 |
 | オフライン教材 | `Editor/OfficeSceneBuilder.cs`、`Scripts/OfficePlayerController.cs` | v0.2以前の比較用実装 |
 
-## Sceneの構成（既存の生成コードから）
+## Sceneの構成
 
 ```text
 OfficeOnlineFinalCandidate.unity
 ├─ Online - NetworkManager (Unity Services)
 ├─ Online - Login & Session UI
 ├─ Online - UI Toolkit v0.3
-└─ 07 - Polished Office v0.3-4 [GENERATED]
-   ├─ 02 - Workstations
-   ├─ 03 - Glass meeting suite
-   ├─ 04 - Lounge
-   ├─ 05 - Reception
-   └─ 06 - Greenery
+├─ Room shell - 床・壁・基本形状
+├─ Office layout - 家具・各エリア
+│  ├─ 02 - Workstations
+│  ├─ 03 - Glass meeting suite
+│  ├─ 04 - Lounge
+│  ├─ 05 - Reception
+│  └─ 06 - Greenery
+├─ Interior & lighting - 内装・天井・照明
+└─ Signs & wayfinding - 案内サイン・ロゴ
 ```
 
-※ここに示したのは**生成コード上の主要オブジェクト名**です。実Sceneには天井・照明・サイン等の追加ルートがあります。Hierarchyは実機を正として更新してください。
+家具Prefabは見た目と配置が中心です。Colliderが付くオブジェクトもありますが、机で作業するなどの操作機能を意味するものではありません。現行Sceneの机は`WorkDesk` Prefabで、古い`Desk A`は使用していません。
+
+Archive内やオフライン教材Sceneは生成工程の履歴・ツールとの互換性を保つため、旧名のままです。`OfficeV037Finalizer`で最終候補を新規作成すると、上記の用途名へ変換して保存します。過去Sceneの名前や参照は一括変更しないでください。
 
 ## PHP/Drupalとの対応（あくまで概念比較）
 

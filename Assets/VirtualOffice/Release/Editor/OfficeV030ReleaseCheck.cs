@@ -17,7 +17,10 @@ public static class OfficeV030ReleaseCheck
     private const string FinalScene = Base + "Scenes/OfficeOnlineFinalCandidate.unity";
     private const string RollbackScene = Base + "Scenes/Archive/OfficeOnlineRefined.unity";
     private const string PlayerPrefab = Base + "Prefabs/OnlinePlayer.prefab";
-    private const string PolishedRoot = "07 - Polished Office v0.3-4 [GENERATED]";
+    private const string RoomShellRoot = "Room shell - 床・壁・基本形状";
+    private const string OfficeLayoutRoot = "Office layout - 家具・各エリア";
+    private const string InteriorLightingRoot = "Interior & lighting - 内装・天井・照明";
+    private const string WayfindingRoot = "Signs & wayfinding - 案内サイン・ロゴ";
     private const string NetworkRoot = "Online - NetworkManager (Unity Services)";
     private const string AppRoot = "Online - Login & Session UI";
     private const string UIRoot = "Online - UI Toolkit v0.3";
@@ -86,11 +89,12 @@ public static class OfficeV030ReleaseCheck
         }
         r.Ok("Active Scene: OfficeOnlineFinalCandidate.unity");
 
-        GameObject layout = FindRoot(scene, PolishedRoot);
-        if (layout == null) r.Error("Polished office root missing");
-        else
+        CheckRoot(r, scene, RoomShellRoot, "Room structure");
+        CheckRoot(r, scene, InteriorLightingRoot, "Interior and lighting");
+        CheckRoot(r, scene, WayfindingRoot, "Signs and wayfinding");
+        GameObject layout = CheckRoot(r, scene, OfficeLayoutRoot, "Office layout");
+        if (layout != null)
         {
-            r.Ok("Polished office root present");
             CheckGroup(r, layout.transform, "02 - Workstations");
             CheckGroup(r, layout.transform, "03 - Glass meeting suite");
             CheckGroup(r, layout.transform, "04 - Lounge");
@@ -151,6 +155,14 @@ public static class OfficeV030ReleaseCheck
         foreach (GameObject obj in scene.GetRootGameObjects())
             if (obj.name == name) return obj;
         return null;
+    }
+
+    private static GameObject CheckRoot(Report r, Scene scene, string name, string label)
+    {
+        GameObject root = FindRoot(scene, name);
+        if (root == null) r.Error(label + " root missing: " + name);
+        else r.Ok(label + " root present");
+        return root;
     }
 
     private static void CheckGroup(Report r, Transform parent, string name)

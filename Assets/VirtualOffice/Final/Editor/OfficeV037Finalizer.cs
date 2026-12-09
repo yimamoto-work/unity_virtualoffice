@@ -16,7 +16,14 @@ public static class OfficeV037Finalizer
     private const string Base = "Assets/VirtualOffice";
     private const string SourceScene = Base + "/Scenes/Archive/OfficeOnlineRefined.unity";
     private const string TargetScene = Base + "/Scenes/OfficeOnlineFinalCandidate.unity";
-    private const string PolishedRoot = "07 - Polished Office v0.3-4 [GENERATED]";
+    private const string RoomShellRoot = "Room shell - 床・壁・基本形状";
+    private const string OfficeLayoutRoot = "Office layout - 家具・各エリア";
+    private const string InteriorLightingRoot = "Interior & lighting - 内装・天井・照明";
+    private const string WayfindingRoot = "Signs & wayfinding - 案内サイン・ロゴ";
+    private const string SourceRoomShellRoot = "Virtual Office - edit objects here";
+    private const string SourceOfficeLayoutRoot = "07 - Polished Office v0.3-4 [GENERATED]";
+    private const string SourceInteriorLightingRoot = "08 - Interior v0.3-5 [GENERATED]";
+    private const string SourceWayfindingRoot = "09 - Refined Office v0.3-6 [GENERATED]";
     private const string SettingsDirectory = Base + "/Final/Generated";
     private const string SettingsPath = SettingsDirectory + "/OfficeV037FinalSettings.asset";
     private const string HudStylePath = Base + "/Final/UI/OfficeV037HudReadable.uss";
@@ -43,7 +50,14 @@ public static class OfficeV037Finalizer
             EnsureSettingsDirectory();
             if (!AssetDatabase.CopyAsset(SourceScene, TargetScene))
                 throw new IOException("CopyAsset failed: " + TargetScene);
-            EditorSceneManager.OpenScene(TargetScene, OpenSceneMode.Single);
+            Scene scene = EditorSceneManager.OpenScene(TargetScene, OpenSceneMode.Single);
+            RenameRoot(scene, SourceRoomShellRoot, RoomShellRoot);
+            RenameRoot(scene, SourceOfficeLayoutRoot, OfficeLayoutRoot);
+            RenameRoot(scene, SourceInteriorLightingRoot, InteriorLightingRoot);
+            RenameRoot(scene, SourceWayfindingRoot, WayfindingRoot);
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Failed to save candidate scene");
+            AssetDatabase.SaveAssets();
             Debug.Log("[v0.3-7] FINAL candidate created. Execute menus 1 → 2 → 3.");
         }
         catch (Exception ex) { Report("copy", ex); }
@@ -54,8 +68,8 @@ public static class OfficeV037Finalizer
     {
         ChangeScene("workstations", (scene, config) =>
         {
-            Transform work = FindGroup(scene, PolishedRoot, "02 - Workstations");
-            Transform meeting = FindGroup(scene, PolishedRoot, "03 - Glass meeting suite");
+            Transform work = FindGroup(scene, OfficeLayoutRoot, "02 - Workstations");
+            Transform meeting = FindGroup(scene, OfficeLayoutRoot, "03 - Glass meeting suite");
             if (work == null || meeting == null)
                 throw new InvalidOperationException("v0.3-4 workstation/meeting groups missing");
 
@@ -120,7 +134,7 @@ public static class OfficeV037Finalizer
                 Debug.Log("[v0.3-7] Planter adjustment disabled by settings.");
                 return;
             }
-            Transform greenery = FindGroup(scene, PolishedRoot, "06 - Greenery");
+            Transform greenery = FindGroup(scene, OfficeLayoutRoot, "06 - Greenery");
             if (greenery == null) throw new InvalidOperationException("Greenery group missing");
             List<Transform> plants = ChildrenNamed(greenery, "TallPlanter");
             Transform selected = null;
@@ -187,9 +201,9 @@ public static class OfficeV037Finalizer
             Debug.LogWarning("[v0.3-7 QA] Open OfficeOnlineFinalCandidate.unity first.");
             return;
         }
-        Transform work = FindGroup(scene, PolishedRoot, "02 - Workstations");
-        Transform meeting = FindGroup(scene, PolishedRoot, "03 - Glass meeting suite");
-        Transform greenery = FindGroup(scene, PolishedRoot, "06 - Greenery");
+        Transform work = FindGroup(scene, OfficeLayoutRoot, "02 - Workstations");
+        Transform meeting = FindGroup(scene, OfficeLayoutRoot, "03 - Glass meeting suite");
+        Transform greenery = FindGroup(scene, OfficeLayoutRoot, "06 - Greenery");
         Transform divider = work == null ? null : work.Find("Acoustic divider");
         List<Transform> desks = ChildrenNamed(work, "WorkDesk");
         List<Transform> workChairs = ChildrenNamed(work, "OfficeChair");
@@ -260,7 +274,7 @@ public static class OfficeV037Finalizer
         try
         {
             Scene scene = EditorSceneManager.OpenScene(TargetScene, OpenSceneMode.Single);
-            if (FindGroup(scene, PolishedRoot, "02 - Workstations") == null)
+            if (FindGroup(scene, OfficeLayoutRoot, "02 - Workstations") == null)
                 throw new InvalidOperationException("Expected v0.3-4 structure not found");
             EnsureSettingsDirectory();
             OfficeV037FinalSettings config = LoadSettings();
@@ -302,6 +316,13 @@ public static class OfficeV037Finalizer
         foreach (GameObject root in scene.GetRootGameObjects())
             if (root.name == name) return root.transform;
         return null;
+    }
+
+    private static void RenameRoot(Scene scene, string sourceName, string targetName)
+    {
+        Transform root = FindRoot(scene, sourceName);
+        if (root == null) throw new InvalidOperationException("Expected root not found: " + sourceName);
+        root.name = targetName;
     }
 
     private static Transform FindGroup(Scene scene, string rootName, string childName)

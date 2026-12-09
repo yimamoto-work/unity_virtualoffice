@@ -20,6 +20,17 @@
 
 過去の工程Sceneは`Assets/VirtualOffice/Scenes/Archive/`にまとめています。生成ツールやQAの参照元として残しており、通常は`OfficeOnlineFinalCandidate.unity`を開いてください。Windows Build ProfileはGlobal Scene Listを上書きせず、FinalCandidateが有効です。
 
+## Hierarchyの見方
+
+現行Sceneの主要グループは、名前で役割が分かるようにしています。
+
+- `Room shell - 床・壁・基本形状`: 床や壁など、部屋の土台
+- `Office layout - 家具・各エリア`: 執務机、会議室、ラウンジ、受付
+- `Interior & lighting - 内装・天井・照明`: 天井、内装、照明
+- `Signs & wayfinding - 案内サイン・ロゴ`: 部屋の案内やロゴ
+
+家具は基本的に見た目のための配置で、Colliderがあっても操作機能があるとは限りません。机は現行Sceneの`WorkDesk` Prefabを使っています。Archive内やオフライン教材Sceneは、過去の生成ツールとの互換性のため旧名を保っています。
+
 ## 読む順番
 
 | 対象 | 資料 |
