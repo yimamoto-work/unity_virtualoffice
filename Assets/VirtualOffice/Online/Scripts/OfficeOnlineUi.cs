@@ -21,6 +21,7 @@ public sealed class OfficeOnlineUi : MonoBehaviour
     private UIDocument document;
     private VisualElement loginScreen, lobbyScreen, officeScreen, officeTop, officeBottom, menuOverlay, busyBanner;
     private TextField loginName, loginPassword, inviteInput;
+    private DropdownField avatarColor;
     private Label loginStatus, lobbyStatus, officeStatus, displayName, officeName, inviteCode, playerCount, busyLabel;
     private Button signInButton, registerButton, createButton, joinButton, signOutButton, leaveButton, leaveSignOutButton;
     private Button menuResumeButton, menuLeaveButton, menuSignOutButton;
@@ -32,7 +33,7 @@ public sealed class OfficeOnlineUi : MonoBehaviour
     private void OnEnable()
     {
         document = GetComponent<UIDocument>();
-        if (app == null) app = FindFirstObjectByType<OfficeOnlineApp>();
+        if (app == null) app = FindAnyObjectByType<OfficeOnlineApp>();
         VisualElement root = document.rootVisualElement;
         if (root == null || app == null) return;
         if (styleSheet != null && !root.styleSheets.Contains(styleSheet)) root.styleSheets.Add(styleSheet);
@@ -47,6 +48,7 @@ public sealed class OfficeOnlineUi : MonoBehaviour
         busyLabel = root.Q<Label>("vo-busy-label");
         loginName = root.Q<TextField>("vo-login-name");
         loginPassword = root.Q<TextField>("vo-login-password");
+        avatarColor = root.Q<DropdownField>("vo-avatar-color");
         inviteInput = root.Q<TextField>("vo-invite-input");
         loginStatus = root.Q<Label>("vo-login-status");
         lobbyStatus = root.Q<Label>("vo-lobby-status");
@@ -67,7 +69,7 @@ public sealed class OfficeOnlineUi : MonoBehaviour
         menuSignOutButton = root.Q<Button>("vo-menu-signout");
 
         if (loginScreen == null || lobbyScreen == null || officeScreen == null ||
-            loginName == null || loginPassword == null || inviteInput == null ||
+            loginName == null || loginPassword == null || avatarColor == null || inviteInput == null ||
             loginStatus == null || lobbyStatus == null || officeStatus == null ||
             displayName == null || officeName == null || inviteCode == null || playerCount == null ||
             signInButton == null || registerButton == null || createButton == null ||
@@ -84,6 +86,14 @@ public sealed class OfficeOnlineUi : MonoBehaviour
         loginPassword.maxLength = 30;
         loginName.maxLength = 20;
         inviteInput.maxLength = 32;
+        avatarColor.choices = new System.Collections.Generic.List<string>
+        {
+            "青", "赤", "緑", "オレンジ", "紫",
+            "水色", "ピンク", "黄緑", "サーモン", "インディゴ"
+        };
+        avatarColor.index = app.PreferredAvatarColorId;
+        avatarColor.RegisterValueChangedCallback(eventData =>
+            app.SetPreferredAvatarColor(avatarColor.index));
         signInButton.clicked += SignIn;
         registerButton.clicked += Register;
         createButton.clicked += Create;

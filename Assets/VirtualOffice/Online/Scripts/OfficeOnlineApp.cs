@@ -15,6 +15,7 @@ public sealed class OfficeOnlineApp : MonoBehaviour
 {
     public static OfficeOnlineApp Instance { get; private set; }
     public string LocalDisplayName { get; private set; } = "Guest";
+    public int PreferredAvatarColorId { get; private set; }
 
     [Header("Preview camera, active before entering session")]
     public Camera previewCamera;
@@ -27,6 +28,11 @@ public sealed class OfficeOnlineApp : MonoBehaviour
     private string userName = "";
     private string password = "";
     private string joinCode = "";
+    private static readonly string[] AvatarColorNames =
+    {
+        "青", "赤", "緑", "オレンジ", "紫",
+        "水色", "ピンク", "黄緑", "サーモン", "インディゴ"
+    };
     private string status = "Unity Servicesを初期化しています…";
     private Vector2 scroll;
 
@@ -234,6 +240,8 @@ public sealed class OfficeOnlineApp : MonoBehaviour
         password = pass ?? string.Empty;
         _ = SignInAsync(createTestAccount);
     }
+    public void SetPreferredAvatarColor(int colorId) =>
+        PreferredAvatarColorId = Mathf.Clamp(colorId, 0, 9);
     public void RequestCreateOffice() => _ = CreateSessionAsync();
     public void RequestJoinOffice(string code)
     {
@@ -261,6 +269,11 @@ public sealed class OfficeOnlineApp : MonoBehaviour
             userName = GUILayout.TextField(userName, 20);
             GUILayout.Label("Password (8–30, uppercase/lowercase/number/symbol)");
             password = GUILayout.PasswordField(password, '*', 30);
+            GUILayout.Label("Avatar color");
+            int selectedColor = GUILayout.SelectionGrid(
+                PreferredAvatarColorId, AvatarColorNames, 5);
+            if (selectedColor != PreferredAvatarColorId)
+                SetPreferredAvatarColor(selectedColor);
             if (GUILayout.Button("Sign in")) _ = SignInAsync(false);
             if (GUILayout.Button("Create TEST account (demo only)")) _ = SignInAsync(true);
             GUILayout.Label("Do NOT use company IDs/passwords or personal accounts.");

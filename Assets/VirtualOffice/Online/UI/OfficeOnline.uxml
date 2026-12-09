@@ -13,6 +13,8 @@
                     <ui:TextField name="vo-login-name" class="vo-field" />
                     <ui:Label text="パスワード" class="vo-field-label" />
                     <ui:TextField name="vo-login-password" class="vo-field" />
+                    <ui:Label text="アバターの色" class="vo-field-label" />
+                    <ui:DropdownField name="vo-avatar-color" class="vo-field" />
                     <ui:Button name="vo-sign-in" text="ログイン" class="vo-primary" />
                     <ui:Button name="vo-register" text="検証用アカウントを作成" class="vo-secondary" />
                     <ui:Label name="vo-login-status" class="vo-status" text="初期化中…" />
